@@ -1,496 +1,15 @@
 'use strict';
 
-const SAVE_KEY = 'alisaFarm_v16';
+const SAVE_KEY = 'aliceFarm_v19';
 
 // ============================================================
-// AUDIO ENGINE
-// ============================================================
-const AudioEngine = {
-  ctx: null,
-  musicGain: null,
-  sfxGain: null,
-  sfxMuted: false,
-  musicMuted: false,
-  musicStarted: false,
-  musicTimer: null,
-  musicStep: 0,
-
-  init() {
-    if (this.ctx) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AC();
-      this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.035;
-      this.musicGain.connect(this.ctx.destination);
-      this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.value = 0.35;
-      this.sfxGain.connect(this.ctx.destination);
-    } catch (e) {
-      this.ctx = null;
-    }
-  },
-
-  resume() {
-    this.init();
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-  },
-
-  now() { return this.ctx ? this.ctx.currentTime : 0; },
-
-  tone(freq, dur, type, gainVal, dest, startAt) {
-    if (!this.ctx) return;
-    const t0 = startAt || this.now();
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(gainVal || 0.2, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g);
-    g.connect(dest || this.sfxGain);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
-  },
-
-  freqSweep(f1, f2, dur, type, gainVal, dest, startAt) {
-    if (!this.ctx) return;
-    const t0 = startAt || this.now();
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = type || 'sawtooth';
-    osc.frequency.setValueAtTime(f1, t0);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(1, f2), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(gainVal || 0.2, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g);
-    g.connect(dest || this.sfxGain);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
-  },
-
-  noise(dur, gainVal, dest, startAt, filterFreq, filterType, highpass) {
-    if (!this.ctx) return;
-    const t0 = startAt || this.now();
-    const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-    const g = this.ctx.createGain();
-    const f = this.ctx.createBiquadFilter();
-    f.type = highpass ? 'highpass' : (filterType || 'lowpass');
-    f.frequency.value = filterFreq || 1800;
-    g.gain.setValueAtTime(gainVal || 0.15, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f);
-    f.connect(g);
-    g.connect(dest || this.sfxGain);
-    src.start(t0);
-    src.stop(t0 + dur + 0.02);
-  },
-
-  startMusic() {
-    if (this.musicStarted || this.musicMuted) return;
-    this.init();
-    if (!this.ctx) return;
-    this.musicStarted = true;
-    const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-    const pattern = [0, 2, 4, 2, 3, 5, 4, 2, 1, 3, 5, 3, 4, 6, 5, 3];
-    const stepDur = 0.42;
-    const tick = () => {
-      if (this.musicMuted || !this.ctx) return;
-      const idx = pattern[this.musicStep % pattern.length];
-      const freq = scale[idx];
-      const t = this.now();
-      this.tone(freq, 0.9, 'triangle', 0.8, this.musicGain, t);
-      if (this.musicStep % 4 === 0) this.tone(freq / 2, 1.4, 'sine', 0.55, this.musicGain, t);
-      this.musicStep++;
-    };
-    tick();
-    this.musicTimer = setInterval(tick, stepDur * 1000);
-  },
-
-  stopMusic() {
-    if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-    this.musicStarted = false;
-  },
-
-  playClick() {
-    if (this.sfxMuted) return;
-    this.resume();
-    this.tone(660, 0.06, 'sine', 0.22);
-    this.tone(440, 0.05, 'triangle', 0.12);
-  },
-
-  playPlant() {
-    if (this.sfxMuted) return;
-    this.resume();
-    this.tone(180, 0.12, 'sine', 0.25);
-    this.noise(0.08, 0.12, this.sfxGain, undefined, 800);
-    this.tone(320, 0.08, 'triangle', 0.1, undefined, this.now() + 0.03);
-  },
-
-  playWater() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    for (let i = 0; i < 4; i++) this.tone(880 + i * 120, 0.1, 'sine', 0.14, undefined, base + i * 0.05);
-    this.noise(0.2, 0.06, this.sfxGain, base, 3000);
-  },
-
-  playCoin() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    this.tone(987.77, 0.1, 'square', 0.12, undefined, base);
-    this.tone(1318.51, 0.14, 'square', 0.14, undefined, base + 0.07);
-    this.tone(1760, 0.2, 'sine', 0.15, undefined, base + 0.14);
-  },
-
-  playBuy() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    this.tone(523.25, 0.09, 'triangle', 0.2, undefined, base);
-    this.tone(659.25, 0.09, 'triangle', 0.2, undefined, base + 0.08);
-    this.tone(783.99, 0.16, 'triangle', 0.22, undefined, base + 0.16);
-    this.noise(0.06, 0.08, this.sfxGain, base + 0.16, 4000);
-  },
-
-  playCorrect() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.3, 'sine', 0.22, undefined, base + i * 0.06));
-    this.tone(1567.98, 0.4, 'triangle', 0.12, undefined, base + 0.24);
-  },
-
-  playWrong() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    this.tone(196, 0.3, 'sine', 0.24, undefined, base);
-    this.tone(146.83, 0.38, 'sine', 0.22, undefined, base + 0.1);
-    this.noise(0.16, 0.08, this.sfxGain, base, 400);
-  },
-
-  playBuzzer() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    this.tone(165, 0.09, 'sine', 0.07, undefined, base);
-    this.tone(135, 0.11, 'sine', 0.07, undefined, base + 0.11);
-  },
-
-  playGoldenRain() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    const notes = [1046.5, 1318.51, 1567.98, 2093, 2637.02, 3135.96];
-    notes.forEach((f, i) => this.tone(f, 0.5, 'sine', 0.16, undefined, base + i * 0.06));
-  },
-
-  playCrow() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    const caw = (startOffset) => {
-      const t = base + startOffset;
-      this.freqSweep(820, 340, 0.22, 'sawtooth', 0.32, undefined, t);
-      this.freqSweep(700, 280, 0.18, 'square', 0.18, undefined, t + 0.02);
-      this.noise(0.12, 0.14, this.sfxGain, t, 2800);
-    };
-    caw(0);
-    caw(0.3);
-    this.noise(0.35, 0.08, this.sfxGain, base, 1800);
-  },
-
-  playGhost() {
-    if (this.sfxMuted) return;
-    this.resume();
-    if (!this.ctx) return;
-    const base = this.now();
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    const trem = this.ctx.createOscillator();
-    const tremGain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, base);
-    osc.frequency.exponentialRampToValueAtTime(780, base + 0.18);
-    osc.frequency.exponentialRampToValueAtTime(420, base + 0.38);
-    osc.frequency.exponentialRampToValueAtTime(680, base + 0.55);
-    osc.frequency.exponentialRampToValueAtTime(320, base + 0.65);
-    g.gain.setValueAtTime(0.0001, base);
-    g.gain.linearRampToValueAtTime(0.12, base + 0.06);
-    g.gain.linearRampToValueAtTime(0.1, base + 0.5);
-    g.gain.exponentialRampToValueAtTime(0.0001, base + 0.65);
-    trem.type = 'sine';
-    trem.frequency.value = 8;
-    tremGain.gain.value = 0.03;
-    trem.connect(tremGain);
-    tremGain.connect(g.gain);
-    osc.connect(g);
-    g.connect(this.sfxGain);
-    trem.start(base);
-    osc.start(base);
-    osc.stop(base + 0.7);
-    trem.stop(base + 0.7);
-  },
-
-  playChickenPanic() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    for (let i = 0; i < 5; i++) {
-      const t = base + i * 0.09;
-      this.freqSweep(900, 1400, 0.07, 'square', 0.14, undefined, t);
-      this.freqSweep(1400, 700, 0.07, 'sawtooth', 0.1, undefined, t + 0.03);
-    }
-    this.noise(0.25, 0.08, this.sfxGain, base, 2400);
-  },
-
-  playPopUp() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    this.tone(523.25, 0.12, 'sine', 0.22, undefined, base);
-    this.tone(783.99, 0.14, 'sine', 0.22, undefined, base + 0.08);
-    this.tone(1046.5, 0.22, 'triangle', 0.2, undefined, base + 0.16);
-    this.tone(1318.51, 0.28, 'sine', 0.14, undefined, base + 0.24);
-  },
-
-  playHooray() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51];
-    fanfare.forEach((f, i) => this.tone(f, 0.4, 'triangle', 0.24, undefined, base + i * 0.1));
-    this.tone(1567.98, 0.7, 'sine', 0.2, undefined, base + 0.5);
-    this.noise(0.3, 0.06, this.sfxGain, base + 0.5, 5000);
-  },
-
-  playRefreshOrders() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    const notes = [659.25, 783.99, 987.77, 1174.66, 1396.91];
-    notes.forEach((f, i) => this.tone(f, 0.22, 'sine', 0.18, undefined, base + i * 0.05));
-    this.noise(0.35, 0.06, this.sfxGain, base + 0.15, 5000, 'highpass', true);
-  },
-
-  playMeow() {
-    if (this.sfxMuted) return;
-    this.resume();
-    if (!this.ctx) return;
-    const t0 = this.now();
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 4.5;
-    filter.frequency.setValueAtTime(550, t0);
-    filter.frequency.exponentialRampToValueAtTime(1350, t0 + 0.22);
-    filter.frequency.exponentialRampToValueAtTime(480, t0 + 0.55);
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(340, t0);
-    osc.frequency.exponentialRampToValueAtTime(680, t0 + 0.22);
-    osc.frequency.exponentialRampToValueAtTime(290, t0 + 0.55);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.16, t0 + 0.08);
-    g.gain.linearRampToValueAtTime(0.16, t0 + 0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
-    osc.connect(filter);
-    filter.connect(g);
-    g.connect(this.sfxGain);
-    osc.start(t0);
-    osc.stop(t0 + 0.6);
-  },
-
-  playStrawRustle() {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    for (let i = 0; i < 3; i++) {
-      const t = base + i * 0.09;
-      this.noise(0.15, 0.09, this.sfxGain, t, 2400, 'bandpass');
-      this.noise(0.1, 0.05, this.sfxGain, t + 0.03, 3200, 'bandpass');
-    }
-    this.tone(880, 0.14, 'triangle', 0.08, undefined, base + 0.28);
-    this.tone(1046.5, 0.18, 'triangle', 0.07, undefined, base + 0.4);
-  },
-
-  playCoffeePour() {
-    if (this.sfxMuted) return;
-    this.resume();
-    if (!this.ctx) return;
-    const t0 = this.now();
-    const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.55));
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-    const g = this.ctx.createGain();
-    const f = this.ctx.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.setValueAtTime(700, t0);
-    f.frequency.linearRampToValueAtTime(1100, t0 + 0.35);
-    f.frequency.linearRampToValueAtTime(650, t0 + 0.55);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.11, t0 + 0.08);
-    g.gain.linearRampToValueAtTime(0.09, t0 + 0.45);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
-    src.connect(f);
-    f.connect(g);
-    g.connect(this.sfxGain);
-    src.start(t0);
-    src.stop(t0 + 0.6);
-    this.tone(880, 0.12, 'sine', 0.1, undefined, t0 + 0.55);
-    this.tone(1320, 0.14, 'sine', 0.08, undefined, t0 + 0.62);
-  },
-
-  playDecorSound(id) {
-    if (this.sfxMuted) return;
-    this.resume();
-    const base = this.now();
-    if (id === 'salt_circle') {
-      for (let i = 0; i < 6; i++) {
-        this.noise(0.05, 0.14, this.sfxGain, base + i * 0.045, 4500, 'highpass', true);
-      }
-      this.tone(174.61, 0.7, 'sine', 0.14, undefined, base);
-      this.tone(261.63, 0.6, 'sine', 0.1, undefined, base + 0.08);
-      this.tone(349.23, 0.5, 'triangle', 0.08, undefined, base + 0.16);
-    } else if (id === 'tarot_table') {
-      [1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => this.tone(f, 0.35, 'sine', 0.15, undefined, base + i * 0.07));
-    } else if (id === 'aphelia') {
-      this.playMeow();
-    } else if (id === 'scarecrow') {
-      this.playStrawRustle();
-    } else if (id === 'coffee_corner') {
-      this.playCoffeePour();
-    } else if (id === 'hen') {
-      this.tone(660, 0.12, 'square', 0.16, undefined, base);
-      this.tone(880, 0.16, 'square', 0.14, undefined, base + 0.1);
-      this.tone(740, 0.2, 'triangle', 0.1, undefined, base + 0.22);
-    } else {
-      this.tone(660, 0.12, 'sine', 0.16);
-    }
-  }
-};
-
-// ============================================================
-// ITEM META
-// ============================================================
-const ITEM_META = {
-  scarecrow: { name: 'Very Scary Scarecrow', type: 'decor' },
-  salt_circle: { name: 'Salt Circle', type: 'decor' },
-  tarot_table: { name: 'Crystal & Tarot Table', icon: '🔮', type: 'decor' },
-  aphelia: { name: 'Aphelia', icon: '🐈‍⬛', type: 'decor' },
-  coffee_corner: { name: 'Aesthetic Coffee Corner', type: 'decor' },
-  hen: { name: "Lil' Hen", icon: '🐔', type: 'hen' },
-  flower_lavender: { name: 'Lavender Bush', icon: '🪻', type: 'flower' },
-  flower_sunflower: { name: 'Sunny Sunflower', icon: '🌻', type: 'flower' },
-  flower_tulip: { name: 'Pink Tulip', icon: '🌷', type: 'flower' }
-};
-
-function itemName(id) {
-  return ITEM_META[id] ? ITEM_META[id].name : String(id).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-function itemIcon(id) {
-  return ITEM_META[id] && ITEM_META[id].icon ? ITEM_META[id].icon : '';
-}
-
-const SCARECROW_SVG = '<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">' +
-  '<rect x="19" y="22" width="2" height="16" fill="#8b5a2b"/>' +
-  '<rect x="8" y="22" width="24" height="2" fill="#a17a56"/>' +
-  '<path d="M8 22 L4 24 L8 25 Z" fill="#e8c170"/>' +
-  '<path d="M32 22 L36 24 L32 25 Z" fill="#e8c170"/>' +
-  '<circle cx="20" cy="17" r="5" fill="#f5d0a0" stroke="#c9a227" stroke-width="0.6"/>' +
-  '<circle cx="18" cy="16" r="0.7" fill="#3e2f23"/>' +
-  '<circle cx="22" cy="16" r="0.7" fill="#3e2f23"/>' +
-  '<path d="M18 19 Q20 20.5 22 19" stroke="#a0472a" stroke-width="0.6" fill="none"/>' +
-  '<path d="M10 24 L30 24 L28 32 L12 32 Z" fill="#c85c3c"/>' +
-  '<path d="M16 24 L16 32 M20 24 L20 32 M24 24 L24 32" stroke="#8f3a22" stroke-width="0.4"/>' +
-  '<rect x="11" y="12" width="18" height="3" rx="1" fill="#e8c170" stroke="#b8894a" stroke-width="0.4"/>' +
-  '<ellipse cx="20" cy="10.5" rx="7" ry="3" fill="#e8c170" stroke="#b8894a" stroke-width="0.5"/>' +
-  '</svg>';
-
-const SALT_CIRCLE_SVG = '<svg viewBox="0 0 40 40" class="salt-circle-svg" aria-hidden="true">' +
-  '<circle cx="20" cy="20" r="17" fill="rgba(255,255,255,0.7)" stroke="#e0f0ff" stroke-width="2" stroke-dasharray="3 2"/>' +
-  '<circle cx="20" cy="20" r="13" fill="none" stroke="#c8e6ff" stroke-width="1" stroke-dasharray="2 3"/>' +
-  '<circle cx="20" cy="20" r="9" fill="none" stroke="#a8d8f0" stroke-width="1"/>' +
-  '<path d="M20 6 L23 14 L31 14 L25 19 L27 27 L20 22 L13 27 L15 19 L9 14 L17 14 Z" fill="rgba(220,240,255,0.75)"/>' +
-  '</svg>';
-
-const COFFEE_CORNER_SVG = '<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true">' +
-  '<rect x="6" y="20" width="18" height="14" rx="2" fill="#8b5a2b" stroke="#4a2f1a" stroke-width="0.8"/>' +
-  '<rect x="8" y="22" width="14" height="4" fill="#b07a3e"/>' +
-  '<rect x="22" y="26" width="4" height="6" fill="#4a2f1a"/>' +
-  '<ellipse cx="14" cy="18" rx="6" ry="2" fill="#e8b27a" stroke="#8b5a2b" stroke-width="0.5"/>' +
-  '<circle cx="14" cy="16" r="2.5" fill="#fffdf7" stroke="#c98a12" stroke-width="0.4"/>' +
-  '<rect x="26" y="24" width="9" height="7" rx="1" fill="#fffdf7" stroke="#8b5a2b" stroke-width="0.6"/>' +
-  '<path d="M35 26 Q38 26 38 28 Q38 30 35 30" fill="none" stroke="#8b5a2b" stroke-width="0.6"/>' +
-  '<path d="M28 27 Q30 27 32 27" stroke="#8b5a2b" stroke-width="0.4" fill="none"/>' +
-  '<path d="M10 6 Q12 2 14 6 Q16 2 18 6" stroke="#e0e0e0" stroke-width="0.7" fill="none" opacity="0.8"/>' +
-  '</svg>';
-
-function renderItemGraphic(id) {
-  if (id === 'scarecrow') return SCARECROW_SVG;
-  if (id === 'salt_circle') return SALT_CIRCLE_SVG;
-  if (id === 'coffee_corner') return COFFEE_CORNER_SVG;
-  return itemIcon(id) || '📦';
-}
-
-// ============================================================
-// CROPS
-// ============================================================
-const CROP_DATA = {
-  radish: { name: 'Radish', emoji: '🌶️', seedCost: 5, waters: 1, sellPrice: 8, level: 1 },
-  carrot: { name: 'Carrot', emoji: '🥕', seedCost: 12, waters: 2, sellPrice: 20, level: 1 },
-  wheat: { name: 'Golden Wheat', emoji: '🌾', seedCost: 20, waters: 3, sellPrice: 35, level: 2 }
-};
-
-const BED_PRICES = [0, 0, 50, 90, 140, 200, 280, 380];
-const HEN_SLOT_PRICES = [150, 250, 400];
-
-// ============================================================
-// MASTERY
-// ============================================================
-function getStarsEarned(pts) {
-  if (pts >= 500) return 3;
-  if (pts >= 250) return 2;
-  if (pts >= 100) return 1;
-  return 0;
-}
-
-function getMasteryTier(pts) {
-  if (pts >= 500) return { current: 3, progress: 100, tierIndex: 2 };
-  if (pts >= 250) return { current: 2, progress: Math.round(((pts - 250) / 250) * 100), tierIndex: 1 };
-  if (pts >= 100) return { current: 1, progress: Math.round(((pts - 100) / 150) * 100), tierIndex: 0 };
-  return { current: 0, progress: Math.round((pts / 100) * 100), tierIndex: -1 };
-}
-
-function getEggTierBonus() {
-  const pts = state.masteryPoints[2] || 0;
-  if (pts >= 500) return 5;
-  if (pts >= 250) return 3;
-  if (pts >= 100) return 2;
-  return 0;
-}
-
-// ============================================================
-// STATE
+// DEFAULT STATE
 // ============================================================
 function makeDefaultBeds() {
   const beds = [];
-  for (let i = 0; i < 8; i++) beds.push({ unlocked: i < 2, crop: null, watersDone: 0, ripe: false });
+  for (let i = 0; i < 8; i++) {
+    beds.push({ unlocked: i < 2, crop: null, watersDone: 0, ripe: false });
+  }
   return beds;
 }
 
@@ -503,17 +22,17 @@ function makeDefaultInventory() {
 
 const DEFAULT_STATE = {
   coins: 30,
-  streak: 0,
+  streak: 1,
+  lastLoginDate: '',
+  streakClaimedToday: false,
   combo: 0,
   goldenRainActive: false,
   goldenRainLeft: 0,
   welcomeSeen: false,
   coopWelcomeSeen: false,
-  poltergeistIntroSeen: false,
   masteryPoints: { 1: 0, 2: 0 },
   activeZone: 1,
   coopUnlocked: false,
-  unlockedCount: 2,
   beds: makeDefaultBeds(),
   inventory: makeDefaultInventory(),
   placedDecor: [null, null, null, null, null],
@@ -533,9 +52,13 @@ const DEFAULT_STATE = {
   activeEscapeHen: null,
   activeChickHen: null,
   chickStage: 0,
-  poltergeistActive: false,
   cloverActive: false,
-  firstHarvestDone: false,
+  poltergeistActive: false,
+  poltergeistIntroSeen: false,
+  dailyQuests: [],
+  dailyQuestsResetTime: 0,
+  dailyQuestsAllClaimed: false,
+  flowersFullToastShown: false,
   deck: { 1: [], 2: [] },
   letterDeck: [],
   activeLetter: null
@@ -579,6 +102,8 @@ function mergeDefaults(saved) {
       base.placedDecor = saved.placedDecor.length === 5 ? saved.placedDecor.slice() : [null, null, null, null, null];
     } else if (k === 'placedFlowers' && Array.isArray(saved.placedFlowers)) {
       base.placedFlowers = saved.placedFlowers.length === 8 ? saved.placedFlowers.slice() : [null, null, null, null, null, null, null, null];
+    } else if (k === 'dailyQuests' && Array.isArray(saved.dailyQuests)) {
+      base.dailyQuests = saved.dailyQuests.slice();
     } else {
       base[k] = saved[k];
     }
@@ -593,6 +118,9 @@ state.placedFlowers = [null, null, null, null, null, null, null, null];
 state.placedHens = [null, null, null, null];
 state.masteryPoints = { 1: 0, 2: 0 };
 
+// ============================================================
+// SAVE / LOAD
+// ============================================================
 function saveState() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
 }
@@ -641,14 +169,33 @@ function fisherYates(arr) {
   return a;
 }
 
-function drawQuestion(level) {
+function drawQuestion(level, forceChoice) {
   const db = window.QUESTIONS_DB || [];
   const pool = db.filter((q) => q.level === level);
   if (pool.length === 0) return null;
-  if (!state.deck[level] || state.deck[level].length === 0) {
-    state.deck[level] = fisherYates(pool.map((q) => q.id));
+  const ensureDeck = () => {
+    let ids = pool.map((q) => q.id);
+    if (forceChoice) {
+      const choiceIds = pool.filter((q) => q.type === 'choice').map((q) => q.id);
+      if (choiceIds.length > 0) ids = choiceIds;
+    }
+    state.deck[level] = fisherYates(ids);
+  };
+  if (!state.deck[level] || state.deck[level].length === 0) ensureDeck();
+  let qId = state.deck[level].shift();
+  if (forceChoice) {
+    let found = pool.find((q) => q.id === qId && q.type === 'choice');
+    if (!found) {
+      const choiceIds = pool.filter((q) => q.type === 'choice').map((q) => q.id);
+      if (choiceIds.length > 0) {
+        state.deck[level] = fisherYates(choiceIds);
+        qId = state.deck[level].shift();
+        found = pool.find((q) => q.id === qId);
+      }
+    }
+    saveState();
+    return found || pool[0];
   }
-  const qId = state.deck[level].shift();
   saveState();
   return pool.find((q) => q.id === qId) || pool[0];
 }
@@ -709,6 +256,34 @@ function spawnFloatingEmoji(el, emoji) {
   }, 1100);
 }
 
+function flyCoinToWallet(fromEl) {
+  const target = document.getElementById('coins-display');
+  if (!fromEl || !target) return;
+  const fromRect = fromEl.getBoundingClientRect();
+  const toRect = target.getBoundingClientRect();
+  const flyer = document.createElement('span');
+  flyer.className = 'coin-icon';
+  flyer.style.position = 'fixed';
+  flyer.style.left = (fromRect.left + fromRect.width / 2 - 8) + 'px';
+  flyer.style.top = (fromRect.top + fromRect.height / 2 - 8) + 'px';
+  flyer.style.zIndex = '900';
+  flyer.style.pointerEvents = 'none';
+  flyer.style.transition = 'transform 0.65s ease-in-out, opacity 0.65s ease-in-out';
+  document.body.appendChild(flyer);
+  const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+  const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+  requestAnimationFrame(() => {
+    flyer.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(0.7)';
+    flyer.style.opacity = '0.6';
+  });
+  setTimeout(() => {
+    if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
+    target.style.transition = 'transform 0.18s ease';
+    target.style.transform = 'scale(1.18)';
+    setTimeout(() => { target.style.transform = 'scale(1)'; }, 180);
+  }, 680);
+}
+
 function positionPopoverBelow(popoverEl, anchorEl) {
   if (!popoverEl || !anchorEl) return;
   popoverEl.classList.remove('hidden');
@@ -731,6 +306,28 @@ function positionPopoverBelow(popoverEl, anchorEl) {
   });
 }
 
+function totalChestItems() {
+  let total = 0;
+  Object.keys(state.inventory).forEach((k) => { total += (state.inventory[k] || 0); });
+  return total;
+}
+
+function checkTierUp(zone, oldPts, newPts) {
+  const oldStars = getStarsEarned(oldPts);
+  const newStars = getStarsEarned(newPts);
+  if (newStars <= oldStars) return;
+  let levelName = '';
+  if (newStars === 1) levelName = 'Bronze';
+  else if (newStars === 2) levelName = 'Silver';
+  else if (newStars === 3) levelName = 'Gold';
+  if (!levelName) return;
+  const zoneName = zone === 1 ? 'Your Farm' : (zone === 2 ? 'Warm Coop' : '');
+  if (!zoneName) return;
+  AudioEngine.playHooray();
+  AudioEngine.haptic(25);
+  showToast('🎉 ' + zoneName + ' has reached ' + levelName + ' level!', 'success');
+}
+
 // ============================================================
 // RENDERING
 // ============================================================
@@ -739,18 +336,34 @@ function renderHeader() {
   if (coinsEl) coinsEl.textContent = state.coins;
   const streakEl = document.getElementById('streak-amount');
   if (streakEl) streakEl.textContent = state.streak;
-  const rainBadge = document.getElementById('golden-rain-badge');
-  if (rainBadge) {
-    if (state.goldenRainActive) rainBadge.classList.remove('badge-hidden');
-    else rainBadge.classList.add('badge-hidden');
+
+  const chestBadge = document.getElementById('chest-badge');
+  if (chestBadge) {
+    const total = totalChestItems();
+    if (total > 0) {
+      chestBadge.textContent = total > 99 ? '99+' : total;
+      chestBadge.classList.remove('hidden');
+    } else {
+      chestBadge.classList.add('hidden');
+    }
   }
-  const btnSound = document.getElementById('btn-sound');
-  if (btnSound) btnSound.textContent = AudioEngine.sfxMuted ? '🔇' : '🔊';
+
+  const rainPill = document.getElementById('golden-rain-pill');
+  const rainText = document.getElementById('golden-rain-text');
+  if (rainPill && rainText) {
+    const hasCoffee = state.placedDecor.indexOf('coffee_corner') !== -1;
+    const target = hasCoffee ? 4 : 5;
+    if (state.goldenRainActive) {
+      rainPill.classList.add('active');
+      rainText.textContent = '2x (' + Math.max(0, state.goldenRainLeft) + ')';
+    } else {
+      rainPill.classList.remove('active');
+      rainText.textContent = state.combo + '/' + target;
+    }
+  }
+
   const btnMusic = document.getElementById('btn-music');
-  if (btnMusic) {
-    btnMusic.textContent = '🎵';
-    btnMusic.classList.toggle('muted', AudioEngine.musicMuted);
-  }
+  if (btnMusic) btnMusic.classList.toggle('muted', AudioEngine.musicMuted);
 }
 
 function renderMasteryBar() {
@@ -759,60 +372,98 @@ function renderMasteryBar() {
   const stars = getStarsEarned(pts);
   const fill = document.getElementById('mastery-progress-fill');
   if (fill) fill.style.width = tier.progress + '%';
-  const pctEl = document.getElementById('mastery-percent');
-  if (pctEl) pctEl.textContent = tier.progress + '%';
-
+  const label = document.getElementById('mastery-points-label');
+  if (label) {
+    const displayTarget = tier.current === 3 ? 500 : tier.nextTarget;
+    label.textContent = pts + ' / ' + displayTarget + ' Mastery points';
+  }
   document.querySelectorAll('#mastery-stars .mastery-star').forEach((star, i) => {
     star.classList.toggle('lit', stars > i);
   });
 
   const t1 = document.getElementById('tab-zone-1');
   const t2 = document.getElementById('tab-zone-2');
+  const t3 = document.getElementById('tab-zone-3');
+  [t1, t2, t3].forEach((t) => {
+    if (!t) return;
+    t.classList.remove('tab-bronze', 'tab-silver', 'tab-gold');
+  });
   if (t1) {
     const s1 = getStarsEarned(state.masteryPoints[1] || 0);
-    t1.classList.remove('tab-bronze', 'tab-silver', 'tab-gold');
     if (s1 === 1) t1.classList.add('tab-bronze');
     else if (s1 === 2) t1.classList.add('tab-silver');
     else if (s1 === 3) t1.classList.add('tab-gold');
   }
   if (t2) {
     const s2 = getStarsEarned(state.masteryPoints[2] || 0);
-    t2.classList.remove('tab-bronze', 'tab-silver', 'tab-gold');
     if (s2 === 1) t2.classList.add('tab-bronze');
     else if (s2 === 2) t2.classList.add('tab-silver');
     else if (s2 === 3) t2.classList.add('tab-gold');
   }
 
   const z1Stars = getStarsEarned(state.masteryPoints[1] || 0);
+  const wildflowers = document.getElementById('farm-wildflowers');
   const butterflies = document.getElementById('garden-butterflies');
   const house = document.getElementById('farm-house');
+  const smoke = document.getElementById('house-smoke');
+  const lanternL = document.getElementById('house-lantern-left');
+  const lanternR = document.getElementById('house-lantern-right');
   const rainbow = document.getElementById('farm-rainbow');
+  const garland = document.getElementById('house-garland');
+
+  if (wildflowers) wildflowers.classList.toggle('hidden', z1Stars < 1);
   if (butterflies) butterflies.classList.toggle('hidden', z1Stars < 1);
   if (house) house.classList.toggle('lit-windows', z1Stars >= 2);
+  if (smoke) smoke.classList.toggle('hidden', z1Stars < 2);
+  if (lanternL) lanternL.classList.toggle('hidden', z1Stars < 2);
+  if (lanternR) lanternR.classList.toggle('hidden', z1Stars < 2);
   if (rainbow) rainbow.classList.toggle('hidden', z1Stars < 3);
+  if (garland) garland.classList.toggle('hidden', z1Stars < 3);
+
+  const z2Stars = getStarsEarned(state.masteryPoints[2] || 0);
+  const sunbeams = document.getElementById('coop-sunbeams');
+  const strawPiles = document.getElementById('coop-straw-piles');
+  const fairylights = document.getElementById('coop-fairylights');
+  const wallPlaque = document.getElementById('coop-wall-plaque');
+  const coopRug = document.getElementById('coop-rug');
+  const goldSparkles = document.getElementById('coop-gold-sparkles');
+  const coopContent = document.getElementById('coop-content');
+
+  if (sunbeams) sunbeams.classList.toggle('hidden', z2Stars < 1);
+  if (strawPiles) strawPiles.classList.toggle('hidden', z2Stars < 1);
+  if (fairylights) fairylights.classList.toggle('hidden', z2Stars < 2);
+  if (wallPlaque) wallPlaque.classList.toggle('hidden', z2Stars < 2);
+  if (coopRug) coopRug.classList.toggle('hidden', z2Stars < 3);
+  if (goldSparkles) goldSparkles.classList.toggle('hidden', z2Stars < 3);
+  if (coopContent) coopContent.classList.toggle('coop-tier-3', z2Stars >= 3);
 }
 
 function renderZoneTabs() {
   const t1 = document.getElementById('tab-zone-1');
   const t2 = document.getElementById('tab-zone-2');
+  const t3 = document.getElementById('tab-zone-3');
   if (t1) t1.classList.toggle('active', state.activeZone === 1);
   if (t2) t2.classList.toggle('active', state.activeZone === 2);
+  if (t3) t3.classList.toggle('active', state.activeZone === 3);
   const z1 = document.getElementById('zone-1');
   const z2 = document.getElementById('zone-2');
+  const z3 = document.getElementById('zone-3');
   if (z1) z1.classList.toggle('active', state.activeZone === 1);
   if (z2) z2.classList.toggle('active', state.activeZone === 2);
+  if (z3) z3.classList.toggle('active', state.activeZone === 3);
 }
 
 function renderDecorSlot(slotEl, item) {
   if (!slotEl) return;
-  slotEl.classList.remove('owned', 'pet-ready');
+  slotEl.classList.remove('owned', 'pet-ready', 'tarot-ready');
   slotEl.innerHTML = '';
   if (!item) return;
   slotEl.classList.add('owned');
   slotEl.innerHTML = renderItemGraphic(item);
   slotEl.setAttribute('data-item', item);
-  if (item === 'aphelia' && state.apheliaPetReady) {
-    slotEl.classList.add('pet-ready');
+  if (item === 'aphelia' && state.apheliaPetReady) slotEl.classList.add('pet-ready');
+  if (item === 'tarot_table' && (Date.now() - (state.tarotLastFortune || 0) >= 180000)) {
+    slotEl.classList.add('tarot-ready');
   }
 }
 
@@ -827,15 +478,15 @@ function renderFarm() {
     if (!flowerEl) continue;
     const item = state.placedFlowers[i];
     flowerEl.classList.toggle('owned', !!item);
-    flowerEl.innerHTML = item ? itemIcon(item) : '';
+    flowerEl.innerHTML = item ? '<span>' + itemIcon(item) + '</span>' : '';
     if (item) flowerEl.setAttribute('data-item', item);
     else flowerEl.removeAttribute('data-item');
   }
 
   const gardenArea = document.getElementById('garden-area');
   if (gardenArea) gardenArea.classList.toggle('frozen', !!state.poltergeistActive);
-  const poltergeistEl = document.getElementById('poltergeist-event');
-  if (poltergeistEl) poltergeistEl.classList.toggle('hidden', !state.poltergeistActive);
+  const poltEl = document.getElementById('poltergeist-event');
+  if (poltEl) poltEl.classList.toggle('hidden', !state.poltergeistActive);
 
   for (let i = 0; i < 8; i++) {
     const bedEl = document.getElementById('bed-' + i);
@@ -851,7 +502,7 @@ function renderFarm() {
       bedEl.appendChild(lock);
       const price = document.createElement('span');
       price.className = 'bed-price';
-      price.textContent = '🪙 ' + (BED_PRICES[i] || 0);
+      price.innerHTML = coinHtml(BED_PRICES[i] || 0);
       bedEl.appendChild(price);
       continue;
     }
@@ -895,6 +546,20 @@ function renderFarm() {
 
   const cloverEl = document.getElementById('clover-event');
   if (cloverEl) cloverEl.classList.toggle('hidden', !state.cloverActive);
+
+  const questsBtn = document.getElementById('btn-daily-quests');
+  if (questsBtn) {
+    const hasPending = (state.dailyQuests || []).some((q) => !q.claimed);
+    if (hasPending) questsBtn.classList.add('has-active');
+    else questsBtn.classList.remove('has-active');
+  }
+
+  const questsBadge = document.getElementById('quests-badge');
+  if (questsBadge) {
+    const hasClaimable = (state.dailyQuests || []).some((q) => !q.claimed && q.progress >= q.target);
+    if (hasClaimable) questsBadge.classList.remove('hidden');
+    else questsBadge.classList.add('hidden');
+  }
 }
 
 function renderCoop() {
@@ -915,16 +580,6 @@ function renderCoop() {
     coopFill.style.width = Math.round((masteryPct + coinPct) / 2) + '%';
   }
 
-  const z2Stars = getStarsEarned(state.masteryPoints[2] || 0);
-  const sunbeams = document.getElementById('coop-sunbeams');
-  const fairylights = document.getElementById('coop-fairylights');
-  const garland = document.getElementById('coop-garland');
-  const rug = document.getElementById('coop-rug');
-  if (sunbeams) sunbeams.classList.toggle('hidden', z2Stars < 1);
-  if (fairylights) fairylights.classList.toggle('hidden', z2Stars < 2);
-  if (garland) garland.classList.toggle('hidden', z2Stars < 3);
-  if (rug) rug.classList.toggle('hidden', z2Stars < 3);
-
   for (let i = 0; i < 4; i++) {
     const slotEl = document.getElementById('hen-slot-' + i);
     if (!slotEl) continue;
@@ -941,19 +596,25 @@ function renderCoop() {
       slotEl.appendChild(lock);
       const price = document.createElement('span');
       price.className = 'hen-price';
-      price.textContent = '🪙 ' + (HEN_SLOT_PRICES[i - 1] || 0);
+      price.innerHTML = coinHtml(HEN_SLOT_PRICES[i - 1] || 0);
       slotEl.appendChild(price);
       continue;
     }
     if (hen) {
       slotEl.classList.add('owned');
-      slotEl.textContent = '🐔';
-      if (hen.ready) slotEl.style.filter = 'drop-shadow(0 0 6px #ffd54f)';
-      if (!hen.ready && hen.watersDone > 0) {
-        const pill = document.createElement('span');
-        pill.className = 'hen-egg-pill';
-        pill.textContent = hen.watersDone + '/2 🥚';
-        slotEl.appendChild(pill);
+      if (hen.ready) {
+        const eggEl = document.createElement('span');
+        eggEl.className = 'hen-ready-egg';
+        eggEl.textContent = '🥚';
+        slotEl.appendChild(eggEl);
+      } else {
+        slotEl.textContent = '🐔';
+        if (hen.watersDone > 0) {
+          const pill = document.createElement('span');
+          pill.className = 'hen-egg-pill';
+          pill.textContent = hen.watersDone + '/2 🥚';
+          slotEl.appendChild(pill);
+        }
       }
     }
   }
@@ -1038,9 +699,7 @@ function renderAll() {
 // ============================================================
 // RANDOM EVENTS
 // ============================================================
-function hasScarecrow() {
-  return state.placedDecor.indexOf('scarecrow') !== -1;
-}
+function hasScarecrow() { return state.placedDecor.indexOf('scarecrow') !== -1; }
 
 function triggerRandomEvent(zone) {
   if (zone === 2) {
@@ -1050,8 +709,7 @@ function triggerRandomEvent(zone) {
         state.activeEscapeHen = hens[Math.floor(Math.random() * hens.length)];
         AudioEngine.playChickenPanic();
         showToast('🐔💨 Your chicken is running', 'error');
-        saveState();
-        renderCoop();
+        saveState(); renderCoop();
       }
     }
     return;
@@ -1061,8 +719,7 @@ function triggerRandomEvent(zone) {
     state.poltergeistActive = true;
     AudioEngine.playGhost();
     showToast('👻 A mischievous Poltergeist froze your garden! Tap it fast!', 'error');
-    saveState();
-    renderFarm();
+    saveState(); renderFarm();
     return;
   }
 
@@ -1075,32 +732,28 @@ function triggerRandomEvent(zone) {
         state.activeCrowBed = bedIndex;
         AudioEngine.playCrow();
         showToast('🐦‍⬛ A crow is attacking your crop! Tap it fast!', 'error');
-        saveState();
-        renderFarm();
+        saveState(); renderFarm();
         return;
       }
     }
   }
-  if (!state.cloverActive && Math.random() < 0.10) {
-    state.cloverActive = true;
-    saveState();
-    renderFarm();
+
+  if (!state.cloverActive) {
+    const allFlowers = state.placedFlowers.every((f) => f !== null);
+    const cloverChance = allFlowers ? 0.20 : 0.10;
+    if (Math.random() < cloverChance) {
+      state.cloverActive = true;
+      saveState(); renderFarm();
+    }
   }
 }
 
 function checkLetterTrigger() {
   const letterEl = document.getElementById('letter-event');
   if (!letterEl) return;
-  if (state.activeLetter) {
-    letterEl.classList.remove('hidden');
-    return;
-  }
-  const anyOrderIncomplete = !state.orders || state.orders.length === 0 ||
-    state.orders.some((o) => !o.claimed);
-  if (anyOrderIncomplete) {
-    letterEl.classList.add('hidden');
-    return;
-  }
+  if (state.activeLetter) { letterEl.classList.remove('hidden'); return; }
+  const anyOrderIncomplete = !state.orders || state.orders.length === 0 || state.orders.some((o) => !o.claimed);
+  if (anyOrderIncomplete) { letterEl.classList.add('hidden'); return; }
   if (letterEl.classList.contains('hidden')) {
     letterEl.classList.remove('hidden');
     AudioEngine.playPopUp();
@@ -1110,48 +763,253 @@ function checkLetterTrigger() {
 // --- END OF PART 1 ---
 
 // ============================================================
-// SHOP DATA
+// DAILY QUESTS
 // ============================================================
-const SHOP_CROPS = [
-  { id: 'radish', name: 'Radish Seeds', icon: '🌱', price: 5, desc: 'Water once to grow. Sells for 8' },
-  { id: 'carrot', name: 'Carrot Seeds', icon: '🥕', price: 12, desc: 'Water twice to grow. Sells for 20' },
-  { id: 'wheat', name: 'Golden Wheat', icon: '🌾', price: 20, desc: 'Water 3 times to grow. Sells for 35', requiresCoop: true }
-];
+function initDailyQuests() {
+  const now = Date.now();
+  if (!Array.isArray(state.dailyQuests) || state.dailyQuests.length === 0 || now >= state.dailyQuestsResetTime) {
+    const db = window.DAILY_QUESTS_DB || [];
+    let pool = db.filter((q) => q.zone === 1 || (state.coopUnlocked && q.zone === 2));
+    if (pool.length === 0) pool = db.slice();
+    const shuffled = fisherYates(pool);
+    const picked = shuffled.slice(0, 3);
+    state.dailyQuests = picked.map((q) => ({
+      id: q.id,
+      title: q.title,
+      text: q.text || q.description || q.title || '',
+      type: q.type,
+      target: q.target,
+      rewardType: q.rewardType,
+      rewardQty: q.rewardQty,
+      progress: 0,
+      claimed: false
+    }));
+    state.dailyQuestsResetTime = now + 86400000;
+    state.dailyQuestsAllClaimed = false;
+    saveState();
+  }
+  renderDailyQuestsModal();
+}
 
-const SHOP_PETS = [
-  { id: 'hen', name: "Lil' Hen", icon: '🐔', price: 75, desc: 'Lays eggs that you can sell (max 4)', requiresCoop: true }
-];
+function trackQuestProgress(type, amount) {
+  if (!Array.isArray(state.dailyQuests) || state.dailyQuests.length === 0) return;
+  if (type === 'streak_reset') {
+    let changed = false;
+    state.dailyQuests.forEach((q) => {
+      if (!q.claimed && q.type === 'streak_ans') { q.progress = 0; changed = true; }
+    });
+    if (changed) { saveState(); renderFarm(); }
+    return;
+  }
+  const amt = (amount === undefined || amount === null) ? 1 : amount;
+  if (amt === 0) return;
+  let changed = false;
+  state.dailyQuests.forEach((q) => {
+    if (q.claimed) return;
+    if (q.type === type) {
+      q.progress = Math.min(q.target, q.progress + amt);
+      changed = true;
+    }
+  });
+  if (changed) {
+    saveState();
+    renderFarm();
+    const modal = document.getElementById('daily-quests-modal');
+    if (modal && !modal.classList.contains('hidden')) renderDailyQuestsModal();
+  }
+}
 
-const SHOP_FLOWERS = [
-  { id: 'flower_lavender', name: 'Lavender Bush', icon: '🪻', price: 20, desc: 'Cozy fragrant flower for your garden beds.' },
-  { id: 'flower_sunflower', name: 'Sunny Sunflower', icon: '🌻', price: 30, desc: 'Bright golden flower for your garden beds.' },
-  { id: 'flower_tulip', name: 'Pink Tulip', icon: '🌷', price: 45, desc: 'Blooms after reaching Star 1 (100 pts)!', requiresStar1: true }
-];
+function renderDailyQuestsModal() {
+  const listEl = document.getElementById('daily-quests-list');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  (state.dailyQuests || []).forEach((q, idx) => {
+    const isComplete = q.progress >= q.target;
+    const card = document.createElement('div');
+    card.className = 'quest-card' + (q.claimed ? ' quest-claimed' : (isComplete ? ' quest-complete' : ''));
+    const left = document.createElement('div');
+    left.className = 'quest-left';
+    const name = document.createElement('div');
+    name.className = 'quest-name';
+    name.textContent = q.text || q.title;
+    const progress = document.createElement('div');
+    progress.className = 'quest-progress-text';
+    progress.textContent = 'Progress: ' + Math.min(q.progress, q.target) + ' / ' + q.target;
+    const reward = document.createElement('div');
+    reward.className = 'quest-reward';
+    const rewardIcon = q.rewardType === 'coins' ? '<span class="coin-icon"></span>' :
+      q.rewardType === 'seeds_radish' ? '🌱' :
+      q.rewardType === 'seeds_carrot' ? '🥕' :
+      q.rewardType === 'seeds_wheat' ? '🌾' : '<span class="coin-icon"></span>';
+    reward.innerHTML = 'Reward: ' + rewardIcon + ' ' + q.rewardQty;
+    left.appendChild(name);
+    left.appendChild(progress);
+    left.appendChild(reward);
+    card.appendChild(left);
 
-const SHOP_DECOR = [
-  { id: 'salt_circle', name: 'Salt Circle', icon: '⭕', price: 20, desc: 'Do you believe in ghosts? Well...' },
-  { id: 'scarecrow', name: 'Very Scary Scarecrow', icon: '🧑‍🌾', price: 45, desc: 'Protects your farm against annoying crows' },
-  { id: 'coffee_corner', name: 'Aesthetic Coffee Corner', icon: '☕', price: 100, desc: 'Triggers Golden Rain faster' },
-  { id: 'tarot_table', name: 'Crystal & Tarot Table', icon: '🔮', price: 150, desc: 'Brings luck and sometimes money' },
-  { id: 'aphelia', name: 'Aphelia', icon: '🐈‍⬛', price: 200, desc: 'Good kitty' }
-];
+    const btn = document.createElement('button');
+    btn.className = 'quest-claim';
+    if (q.claimed) {
+      btn.textContent = '✓';
+      btn.disabled = true;
+    } else if (isComplete) {
+      btn.textContent = 'Claim';
+      btn.addEventListener('click', () => claimDailyQuest(idx, btn));
+    } else {
+      btn.textContent = 'In progress';
+      btn.disabled = true;
+    }
+    card.appendChild(btn);
+    listEl.appendChild(card);
+  });
+  renderDailyQuestsTimer();
+}
+
+function claimDailyQuest(idx, btnEl) {
+  const q = state.dailyQuests[idx];
+  if (!q || q.claimed || q.progress < q.target) return;
+  AudioEngine.playClick();
+  q.claimed = true;
+  if (q.rewardType === 'coins') {
+    state.coins += q.rewardQty;
+    if (btnEl) flyCoinToWallet(btnEl);
+  } else if (q.rewardType === 'seeds_radish') {
+    state.seeds.radish = (state.seeds.radish || 0) + q.rewardQty;
+  } else if (q.rewardType === 'seeds_carrot') {
+    state.seeds.carrot = (state.seeds.carrot || 0) + q.rewardQty;
+  } else if (q.rewardType === 'seeds_wheat') {
+    state.seeds.wheat = (state.seeds.wheat || 0) + q.rewardQty;
+  } else {
+    state.coins += q.rewardQty;
+  }
+  AudioEngine.playCoin();
+  AudioEngine.haptic(15);
+  saveState();
+  renderHeader();
+  renderBarn();
+  renderDailyQuestsModal();
+
+  if (state.dailyQuests.every((qq) => qq.claimed) && !state.dailyQuestsAllClaimed) {
+    state.dailyQuestsAllClaimed = true;
+    saveState();
+    if (Math.random() < 0.01) {
+      const allDecor = ['scarecrow', 'salt_circle', 'tarot_table', 'aphelia', 'coffee_corner'];
+      const flowers = ['flower_lavender', 'flower_sunflower', 'flower_tulip'];
+      const pool = allDecor.concat(flowers);
+      const drop = pool[Math.floor(Math.random() * pool.length)];
+      state.inventory[drop] = (state.inventory[drop] || 0) + 1;
+      saveState();
+      AudioEngine.playRareVictory();
+      renderHeader();
+      showToast('🎉 RARE LUCK! You won a free decor item in your Chest!', 'success');
+    }
+  }
+}
+
+function renderDailyQuestsTimer() {
+  const el = document.getElementById('daily-quests-timer');
+  if (!el) return;
+  const remaining = Math.max(0, (state.dailyQuestsResetTime || 0) - Date.now());
+  const totalSec = Math.floor(remaining / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  el.textContent = 'Next quests in ' + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function openDailyQuests() {
+  AudioEngine.playClick();
+  initDailyQuests();
+  renderDailyQuestsModal();
+  const modal = document.getElementById('daily-quests-modal');
+  if (modal) modal.classList.remove('hidden');
+}
 
 // ============================================================
-// SHOP RENDER
+// 8-DAY STREAK CHESTS
+// ============================================================
+function checkDailyStreak() {
+  const today = new Date().toDateString();
+  if (state.lastLoginDate !== today) {
+    if (!state.lastLoginDate) state.streak = 1;
+    else state.streak = (state.streak || 0) + 1;
+    state.lastLoginDate = today;
+    state.streakClaimedToday = false;
+    saveState();
+    setTimeout(() => { openStreakModal(); }, 400);
+  } else {
+    renderStreakChests();
+  }
+}
+
+function renderStreakChests() {
+  const grid = document.getElementById('streak-chests-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const day = i + 1;
+    const reward = STREAK_REWARDS[i];
+    const chest = document.createElement('div');
+    chest.className = 'streak-chest';
+    const isActive = Math.min(state.streak, 8) === day && !state.streakClaimedToday;
+    const isPast = Math.min(state.streak, 8) > day || (state.streakClaimedToday && Math.min(state.streak, 8) === day);
+    if (isActive) chest.classList.add('reward-ready');
+    if (isPast) chest.classList.add('claimed');
+    if (!isActive && !isPast) chest.classList.add('locked');
+    chest.innerHTML = '<span class="streak-chest-icon">' + (isPast ? '✅' : '🎁') + '</span><span>Day ' + day + (day === 8 ? '+' : '') + '</span><span>' + reward + '</span>';
+    if (isActive) chest.addEventListener('click', () => openStreakChest(day, reward));
+    grid.appendChild(chest);
+  }
+}
+
+let pendingStreakReward = 0;
+
+function openStreakChest(day, reward) {
+  AudioEngine.playBuy();
+  AudioEngine.haptic(20);
+  const popup = document.getElementById('streak-coin-popup');
+  if (!popup) return;
+  pendingStreakReward = reward;
+  popup.textContent = '+ ' + reward + ' 🪙';
+  popup.classList.remove('hidden');
+  popup.style.animation = 'none';
+  void popup.offsetWidth;
+  popup.style.animation = 'coinBounce 1s ease-out forwards';
+  popup.onclick = () => {
+    AudioEngine.playCoin();
+    AudioEngine.haptic(15);
+    state.coins += pendingStreakReward;
+    state.streakClaimedToday = true;
+    pendingStreakReward = 0;
+    popup.classList.add('hidden');
+    saveState();
+    renderHeader();
+    renderStreakChests();
+    const modal = document.getElementById('streak-modal');
+    if (modal) modal.classList.add('hidden');
+  };
+  renderStreakChests();
+}
+
+function openStreakModal() {
+  AudioEngine.playClick();
+  renderStreakChests();
+  const modal = document.getElementById('streak-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+// ============================================================
+// SHOP
 // ============================================================
 function isDecorPlacedOrOwned(id) {
   if (state.placedDecor.indexOf(id) !== -1) return true;
   if (state.inventory[id] && state.inventory[id] > 0) return true;
   return false;
 }
-function countFlowersPlaced() {
-  return state.placedFlowers.filter((x) => x).length;
-}
+function countFlowersPlaced() { return state.placedFlowers.filter((x) => x).length; }
 function totalFlowersOwned() {
   let t = 0;
-  ['flower_lavender', 'flower_sunflower', 'flower_tulip'].forEach((id) => {
-    t += (state.inventory[id] || 0);
-  });
+  ['flower_lavender', 'flower_sunflower', 'flower_tulip'].forEach((id) => { t += (state.inventory[id] || 0); });
   return t + countFlowersPlaced();
 }
 
@@ -1186,7 +1044,7 @@ function buildShopItem(item) {
   info.appendChild(desc);
   const buy = document.createElement('button');
   buy.className = 'shop-buy';
-  buy.innerHTML = '<span class="coin-icon"></span> ' + item.price;
+  buy.innerHTML = coinHtml(item.price);
 
   let owned = false;
   if (item.id === 'scarecrow' && isDecorPlacedOrOwned('scarecrow')) owned = true;
@@ -1233,6 +1091,7 @@ function buyShopItem(item) {
     state.seeds[item.id] = (state.seeds[item.id] || 0) + 1;
     AudioEngine.playBuy();
     showToast('Purchased ' + item.name + '!', 'success');
+    trackQuestProgress('buy_seed', 1);
   } else if (item.id === 'hen') {
     const totalOwned = state.placedHens.filter((h) => h).length + (state.inventory.hen || 0);
     if (totalOwned >= 4) { AudioEngine.playBuzzer(); showToast('Max 4 hens already!', 'error'); return; }
@@ -1256,7 +1115,7 @@ function buyShopItem(item) {
 }
 
 // ============================================================
-// SEED PICKER
+// SEED PICKER / SLOT PICKER
 // ============================================================
 function openSeedPicker(bedIndex) {
   const picker = document.getElementById('seed-picker');
@@ -1274,9 +1133,6 @@ function openSeedPicker(bedIndex) {
   positionPopoverBelow(picker, bedEl);
 }
 
-// ============================================================
-// SLOT PICKER
-// ============================================================
 function openSlotPicker(context, anchorEl) {
   const picker = document.getElementById('slot-picker');
   const title = document.getElementById('slot-picker-title');
@@ -1317,6 +1173,7 @@ function openSlotPicker(context, anchorEl) {
       } else if (type === 'flower') {
         state.inventory[state.placedFlowers[index]] = (state.inventory[state.placedFlowers[index]] || 0) + 1;
         state.placedFlowers[index] = null;
+        if (!state.placedFlowers.every((f) => f !== null)) state.flowersFullToastShown = false;
       } else if (type === 'hen') {
         state.inventory.hen = (state.inventory.hen || 0) + 1;
         state.placedHens[index] = null;
@@ -1349,6 +1206,10 @@ function openSlotPicker(context, anchorEl) {
           if (placed) state.inventory[placed] = (state.inventory[placed] || 0) + 1;
           state.inventory[opt.id] -= 1;
           state.placedFlowers[index] = opt.id;
+          if (state.placedFlowers.every((f) => f !== null) && !state.flowersFullToastShown) {
+            state.flowersFullToastShown = true;
+            showToast('🌸 Wow. Your garden is filled with flowers. Your chance to get a lucky clover is increased!', 'success');
+          }
         } else if (type === 'hen') {
           state.inventory.hen -= 1;
           state.placedHens[index] = { watersDone: 0, ready: false };
@@ -1376,7 +1237,6 @@ function renderChest() {
   const grid = document.createElement('div');
   grid.className = 'chest-grid';
   let items = [];
-
   ['scarecrow', 'salt_circle', 'tarot_table', 'aphelia', 'coffee_corner', 'hen',
    'flower_lavender', 'flower_sunflower', 'flower_tulip'].forEach((id) => {
     const count = state.inventory[id] || 0;
@@ -1410,14 +1270,8 @@ function renderChest() {
 // ============================================================
 // ORDERS
 // ============================================================
-const NEIGHBORS = [
-  'Sam', 'Dean', 'Castiel', 'Charlie', 'Bobby', 'Rowena', 'Crowley', 'Jack', 'Ellen', 'Jo',
-  'Harry', 'Hermione', 'Ron', 'Luna', 'Neville', 'Sirius', 'Lupin', 'Dobby', 'Hagrid', 'Ginny',
-  'Frodo', 'Samwise', 'Gandalf', 'Aragorn', 'Legolas', 'Gimli', 'Arwen', 'Bilbo', 'Pippin', 'Merry'
-];
-
 function orderItemValue(key) {
-  if (key === 'egg') return 50 + getEggTierBonus();
+  if (key === 'egg') return 50 + getEggTierBonus(state.masteryPoints[2] || 0);
   if (key === 'radish') return 8;
   if (key === 'carrot') return 20;
   if (key === 'wheat') return 35;
@@ -1497,12 +1351,12 @@ function renderOrders() {
     }).join('');
     const reward = document.createElement('div');
     reward.className = 'order-reward';
-    reward.innerHTML = '<span class="coin-icon"></span> ' + order.reward;
+    reward.innerHTML = coinHtml(order.reward);
     const claim = document.createElement('button');
     claim.className = 'order-claim';
     claim.textContent = order.claimed ? '✓' : 'Claim';
     claim.disabled = order.claimed;
-    if (!order.claimed) claim.addEventListener('click', () => claimOrder(order));
+    if (!order.claimed) claim.addEventListener('click', () => claimOrder(order, claim));
     card.appendChild(name);
     card.appendChild(items);
     card.appendChild(reward);
@@ -1512,17 +1366,20 @@ function renderOrders() {
   updateRefreshCooldown();
 }
 
-function claimOrder(order) {
+function claimOrder(order, btnEl) {
   if (order.claimed) return;
   AudioEngine.playClick();
   if (!canFulfillOrder(order)) { AudioEngine.playBuzzer(); showToast('Complete the order first', 'error'); return; }
   AudioEngine.playCoin();
+  AudioEngine.haptic(15);
   order.items.forEach((it) => {
     if (it.key === 'egg') state.eggs -= it.qty;
     else state.crops[it.key] -= it.qty;
   });
   state.coins += order.reward;
   order.claimed = true;
+  if (btnEl) flyCoinToWallet(btnEl);
+  trackQuestProgress('order', 1);
   saveState(); renderAll(); renderOrders();
   showToast('Order complete! +' + order.reward + ' coins', 'success');
   checkLetterTrigger();
@@ -1544,7 +1401,7 @@ function updateRefreshCooldown() {
 }
 
 // ============================================================
-// LETTER MINI-GAME
+// LETTERS
 // ============================================================
 let letterPillValues = [];
 
@@ -1572,13 +1429,10 @@ function renderLetter() {
   const headerEl = document.getElementById('letter-header');
   const bodyEl = document.getElementById('letter-body');
   const hintEl = document.getElementById('letter-hint-box');
-  const sendBtn = document.getElementById('btn-send-letter');
-  if (!headerEl || !bodyEl || !sendBtn) return;
-
+  if (!headerEl || !bodyEl) return;
   headerEl.textContent = '✉️ Urgent Letter from ' + (letter.sender || letter.name || 'Neighbor');
   bodyEl.innerHTML = '';
   letterPillValues = [];
-
   letter.segments.forEach((seg, idx) => {
     if (typeof seg === 'string') {
       const span = document.createElement('span');
@@ -1605,7 +1459,6 @@ function renderLetter() {
       letterPillValues.push({ pill, seg, idx });
     }
   });
-
   if (hintEl) hintEl.classList.add('hidden');
   checkLetterSendEnabled();
 }
@@ -1622,7 +1475,6 @@ function sendLetter() {
   const values = state.activeLetter.values;
   let allCorrect = true;
   let firstWrong = null;
-
   letterPillValues.forEach(({ pill, seg, idx }) => {
     const val = values[idx];
     const correctVal = String(seg.answer).trim().toLowerCase();
@@ -1634,19 +1486,18 @@ function sendLetter() {
       if (!firstWrong) firstWrong = seg;
     }
   });
-
   if (allCorrect) {
     AudioEngine.playHooray();
+    AudioEngine.haptic(20);
     const env = document.getElementById('envelope-anim');
-    if (env) {
-      env.classList.remove('hidden');
-      setTimeout(() => env.classList.add('hidden'), 1300);
-    }
+    if (env) { env.classList.remove('hidden'); setTimeout(() => env.classList.add('hidden'), 1300); }
     const thanks = (window.LETTER_THANKS && window.LETTER_THANKS.length)
       ? window.LETTER_THANKS[Math.floor(Math.random() * window.LETTER_THANKS.length)]
       : 'Thanks a lot!';
     showToast((letter.sender || letter.name || 'Neighbor') + ': "' + thanks + '" +5 mastery, +10 coins!', 'success');
-    state.masteryPoints[1] = (state.masteryPoints[1] || 0) + 5;
+    const oldPts = state.masteryPoints[1] || 0;
+    state.masteryPoints[1] = oldPts + 5;
+    checkTierUp(1, oldPts, state.masteryPoints[1]);
     state.coins += 10;
     state.lastRefreshTime = (state.lastRefreshTime || 0) - 60000;
     state.activeLetter = null;
@@ -1694,7 +1545,8 @@ function updateSubmitLock() {
 
 function openQuestionSheet(mode, bedIndex, henIndex) {
   const level = state.activeZone === 2 ? 2 : 1;
-  const q = drawQuestion(level);
+  const forceChoice = (mode === 'poltergeist' || mode === 'blitz');
+  const q = drawQuestion(level, forceChoice);
   if (!q) { showToast('No questions available!', 'error'); return; }
   questionDeck.current = q;
   questionDeck.mode = mode || 'normal';
@@ -1836,17 +1688,13 @@ function handlePoltergeistFail() {
   } else {
     state.coins = Math.max(0, state.coins - 10);
     state.poltergeistActive = false;
-    showToast('👻 The Poltergeist stole 10 coins!', 'error');
+    showToast('👻 The Ghost stole 10 coins!', 'error');
   }
   saveState(); renderAll();
 }
 
 function handleCloseQuestion() {
-  if (questionDeck.mode === 'poltergeist') {
-    handlePoltergeistFail();
-    closeQuestionSheet();
-    return;
-  }
+  if (questionDeck.mode === 'poltergeist') { handlePoltergeistFail(); closeQuestionSheet(); return; }
   if (questionDeck.mode === 'blitz') {
     if (questionDeck.currentBed !== null && state.activeCrowBed !== null) {
       const bed = questionDeck.currentBed;
@@ -1876,7 +1724,9 @@ function handleCloseQuestion() {
 function startBlitzTimer() {
   clearInterval(blitzTimerInterval);
   blitzTimerInterval = null;
-  questionDeck.blitzTimeLeft = 30;
+  const duration = (questionDeck.current && questionDeck.current.type === 'builder') ? 40 : 30;
+  questionDeck.blitzTimeLeft = duration;
+  questionDeck.blitzDuration = duration;
   updateBlitzTimerDisplay();
   blitzTimerInterval = setInterval(() => {
     questionDeck.blitzTimeLeft -= 1;
@@ -1900,7 +1750,8 @@ function updateBlitzTimerDisplay() {
   const ring = document.getElementById('blitz-timer-ring');
   if (text) text.textContent = Math.max(0, questionDeck.blitzTimeLeft);
   if (ring) {
-    const pct = Math.max(0, questionDeck.blitzTimeLeft) / 30;
+    const dur = questionDeck.blitzDuration || 30;
+    const pct = Math.max(0, questionDeck.blitzTimeLeft) / dur;
     const dash = pct * 100;
     ring.setAttribute('stroke-dasharray', dash + ' ' + (100 - dash));
   }
@@ -1909,11 +1760,7 @@ function updateBlitzTimerDisplay() {
 function handleBlitzTimeout() {
   clearInterval(blitzTimerInterval);
   blitzTimerInterval = null;
-  if (questionDeck.mode === 'poltergeist') {
-    handlePoltergeistFail();
-    closeQuestionSheet();
-    return;
-  }
+  if (questionDeck.mode === 'poltergeist') { handlePoltergeistFail(); closeQuestionSheet(); return; }
   if (state.activeCrowBed !== null) {
     const bed = questionDeck.currentBed;
     if (bed !== null && state.beds[bed]) {
@@ -1959,12 +1806,17 @@ function checkAnswer() {
 
   if (isCorrect) {
     AudioEngine.playCorrect();
+    AudioEngine.haptic(15);
     let coinReward = (questionDeck.mode === 'blitz' || questionDeck.mode === 'poltergeist' || questionDeck.mode === 'chick') ? 2 : 1;
     let masteryGain = 3;
     if (state.goldenRainActive) { coinReward *= 2; masteryGain = 6; }
     state.coins += coinReward;
-    const activeZone = state.activeZone;
-    state.masteryPoints[activeZone] = (state.masteryPoints[activeZone] || 0) + masteryGain;
+    const az = state.activeZone;
+    if (az === 1 || az === 2) {
+      const oldPts = state.masteryPoints[az] || 0;
+      state.masteryPoints[az] = oldPts + masteryGain;
+      checkTierUp(az, oldPts, state.masteryPoints[az]);
+    }
     state.combo += 1;
 
     const goldenTarget = state.placedDecor.indexOf('coffee_corner') !== -1 ? 4 : 5;
@@ -1973,6 +1825,7 @@ function checkAnswer() {
       state.goldenRainLeft = 3;
       AudioEngine.playGoldenRain();
       showToast('⚡ Golden Rain! 2x rewards for 3 questions!', 'success');
+      trackQuestProgress('golden_rain', 1);
     } else if (state.goldenRainActive) {
       state.goldenRainLeft -= 1;
       if (state.goldenRainLeft <= 0) {
@@ -1987,12 +1840,8 @@ function checkAnswer() {
       state.coins += 10;
       showToast('👻 Poltergeist banished! +10 bonus coins!', 'success');
     }
-    if (questionDeck.mode === 'blitz' && state.activeCrowBed !== null) {
-      state.activeCrowBed = null;
-    }
-    if (questionDeck.mode === 'blitz' && state.activeEscapeHen !== null) {
-      state.activeEscapeHen = null;
-    }
+    if (questionDeck.mode === 'blitz' && state.activeCrowBed !== null) state.activeCrowBed = null;
+    if (questionDeck.mode === 'blitz' && state.activeEscapeHen !== null) state.activeEscapeHen = null;
     if (questionDeck.mode === 'chick') {
       if (state.chickStage === 1) {
         state.chickStage = 2;
@@ -2002,7 +1851,7 @@ function checkAnswer() {
         state.chickStage = 0;
         state.inventory.hen = (state.inventory.hen || 0) + 1;
         AudioEngine.playHooray();
-        showToast('🐔 You raised a free Lil\' Hen! Added to Chest!', 'success');
+        showToast("🐔 You raised a free Lil' Hen! Added to Chest!", 'success');
       }
     }
 
@@ -2012,6 +1861,7 @@ function checkAnswer() {
         hen.watersDone = (hen.watersDone || 0) + 1;
         if (hen.watersDone >= 2) hen.ready = true;
         showToast('Hen cared for! (' + Math.min(hen.watersDone, 2) + '/2)', 'success');
+        trackQuestProgress('feed_hen', 1);
       }
     } else if (questionDeck.currentBed !== null && questionDeck.mode === 'normal') {
       const bed = state.beds[questionDeck.currentBed];
@@ -2019,6 +1869,7 @@ function checkAnswer() {
         bed.watersDone = (bed.watersDone || 0) + 1;
         const data = CROP_DATA[bed.crop];
         if (data && bed.watersDone >= data.waters) bed.ripe = true;
+        trackQuestProgress('water', 1);
       }
     }
 
@@ -2029,6 +1880,10 @@ function checkAnswer() {
         state.apheliaPetReady = true;
       }
     }
+
+    trackQuestProgress('correct', 1);
+    trackQuestProgress('streak_ans', 1);
+    if (state.activeZone === 2) trackQuestProgress('coop_correct', 1);
 
     const feedback = document.getElementById('feedback-box');
     const feedbackText = document.getElementById('feedback-text');
@@ -2048,8 +1903,13 @@ function checkAnswer() {
 
   AudioEngine.playWrong();
   state.combo = 0;
-  const activeZone = state.activeZone;
-  state.masteryPoints[activeZone] = (state.masteryPoints[activeZone] || 0) + 1;
+  const az2 = state.activeZone;
+  if (az2 === 1 || az2 === 2) {
+    const oldPts = state.masteryPoints[az2] || 0;
+    state.masteryPoints[az2] = oldPts + 1;
+    checkTierUp(az2, oldPts, state.masteryPoints[az2]);
+  }
+  trackQuestProgress('streak_reset', 0);
 
   const feedback = document.getElementById('feedback-box');
   const feedbackText = document.getElementById('feedback-text');
@@ -2065,11 +1925,7 @@ function checkAnswer() {
   const submitBtn = document.getElementById('btn-submit-answer');
   if (submitBtn) submitBtn.classList.add('hidden');
 
-  if (questionDeck.mode === 'poltergeist') {
-    handlePoltergeistFail();
-    saveState(); renderAll();
-    return;
-  }
+  if (questionDeck.mode === 'poltergeist') { handlePoltergeistFail(); saveState(); renderAll(); return; }
   if (questionDeck.mode === 'blitz' && state.activeCrowBed !== null) {
     const bed = questionDeck.currentBed;
     if (bed !== null && state.beds[bed]) {
@@ -2109,7 +1965,6 @@ function handleBedClick(bedIndex) {
     if (state.coins >= price) {
       state.coins -= price;
       bed.unlocked = true;
-      state.unlockedCount = Math.max(state.unlockedCount, bedIndex + 1);
       AudioEngine.playBuy();
       showToast('Bed unlocked!', 'success');
       saveState(); renderAll(); renderShop();
@@ -2133,6 +1988,8 @@ function plantSeed(bedIndex, seedId) {
   state.seeds[seedId] -= 1;
   bed.crop = seedId; bed.watersDone = 0; bed.ripe = false;
   AudioEngine.playPlant();
+  AudioEngine.haptic(15);
+  trackQuestProgress('plant', 1);
   showToast('Planted ' + seedId + '!', 'success');
   saveState(); renderAll();
 }
@@ -2143,9 +2000,11 @@ function harvestBed(bedIndex) {
   const crop = bed.crop;
   state.crops[crop] = (state.crops[crop] || 0) + 1;
   AudioEngine.playCoin();
+  AudioEngine.haptic(15);
+  trackQuestProgress('harvest', 1);
+  if (crop === 'wheat') trackQuestProgress('harvest_wheat', 1);
   showToast('Harvested 1 ' + crop + '!', 'success');
   bed.crop = null; bed.watersDone = 0; bed.ripe = false;
-  if (!state.firstHarvestDone) state.firstHarvestDone = true;
   saveState(); renderAll(); triggerRandomEvent(state.activeZone);
 }
 
@@ -2155,13 +2014,10 @@ function handleDecorSlotClick(index) {
   if (item) {
     AudioEngine.playClick();
     AudioEngine.playDecorSound(item);
-    if (item === 'salt_circle') {
-      showToast('Wards your farm against ghosts.', 'info');
-    } else if (item === 'scarecrow') {
-      showToast('Crows shall not pass!', 'info');
-    } else if (item === 'coffee_corner') {
-      showToast('Smell of fresh coffee fills the air.', 'info');
-    } else if (item === 'tarot_table') {
+    if (item === 'salt_circle') showToast('Wards your farm against ghosts.', 'info');
+    else if (item === 'scarecrow') showToast('Crows shall not pass!', 'info');
+    else if (item === 'coffee_corner') showToast('Smell of fresh coffee fills the air.', 'info');
+    else if (item === 'tarot_table') {
       spawnFloatingEmoji(slotEl, '✨'); spawnFloatingEmoji(slotEl, '🌙');
       const now = Date.now();
       if (now - (state.tarotLastFortune || 0) >= 180000) {
@@ -2178,6 +2034,7 @@ function handleDecorSlotClick(index) {
         if (Math.random() < 0.25) {
           state.coins += 20;
           AudioEngine.playCoin();
+          AudioEngine.haptic(15);
           showToast('🐈‍⬛ Aphelia meows happily and brings you +20 coins!', 'success');
         } else {
           showToast('🐈‍⬛ Aphelia purrs. I wonder if she can bring me something...', 'info');
@@ -2223,10 +2080,7 @@ function handleHenSlotClick(index) {
       state.unlockedHenSlots = index + 1;
       showToast('New hen nest unlocked!', 'success');
       saveState(); renderAll();
-    } else {
-      AudioEngine.playBuzzer();
-      showToast('Not enough money', 'error');
-    }
+    } else { AudioEngine.playBuzzer(); showToast('Not enough money', 'error'); }
     return;
   }
   const hen = state.placedHens[index];
@@ -2241,10 +2095,12 @@ function handleHenSlotClick(index) {
   AudioEngine.playClick();
   if (hen.ready) {
     AudioEngine.playCoin();
+    AudioEngine.haptic(15);
     state.eggs += 1;
     hen.watersDone = 0;
     hen.ready = false;
     spawnFloatingEmoji(slotEl, '🥚');
+    trackQuestProgress('collect_egg', 1);
     showToast('Collected 1 egg! 🥚', 'success');
     if (state.activeChickHen === null && Math.random() < 0.05) {
       state.activeChickHen = index;
@@ -2357,17 +2213,29 @@ function applyCheat() {
   let applied = false;
   if (code === 'RICH') { state.coins += 500; applied = true; showToast('💰 +500 coins!', 'success'); }
   else if (code === 'COOP') { state.masteryPoints[1] = 80; state.coins += 200; applied = true; showToast('🏡 Coop unlocked!', 'success'); }
-  else if (code === 'STAR1') { state.masteryPoints[z] = 100; applied = true; showToast('⭐ Star 1 on this tab!', 'success'); }
-  else if (code === 'STAR2') { state.masteryPoints[z] = 250; applied = true; showToast('⭐⭐ Star 2 on this tab!', 'success'); }
-  else if (code === 'STAR3') { state.masteryPoints[z] = 500; applied = true; showToast('⭐⭐⭐ Star 3 on this tab!', 'success'); }
+  else if (code === 'STAR1') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 100; checkTierUp(z, oldPts, 100); } applied = true; showToast('⭐ Star 1 on this tab!', 'success'); }
+  else if (code === 'STAR2') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 250; checkTierUp(z, oldPts, 250); } applied = true; showToast('⭐⭐ Star 2 on this tab!', 'success'); }
+  else if (code === 'STAR3') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 500; checkTierUp(z, oldPts, 500); } applied = true; showToast('⭐⭐⭐ Star 3 on this tab!', 'success'); }
   else if (code === 'GHOST') {
     state.poltergeistActive = true;
     state.poltergeistIntroSeen = true;
     AudioEngine.playGhost();
     applied = true;
     showToast('👻 Poltergeist triggered!', 'success');
+  } else if (code === 'STREAK') {
+    state.lastLoginDate = '';
+    checkDailyStreak();
+    applied = true;
+    showToast('🔥 New day simulated! Streak modal opened.', 'success');
+  } else if (code === 'CROPS') {
+    state.crops.radish += 3;
+    state.crops.carrot += 3;
+    state.crops.wheat += 3;
+    state.eggs += 3;
+    applied = true;
+    showToast('🌾 +3 of each crop and egg added to Barn!', 'success');
   }
-  if (applied) { saveState(); renderAll(); renderShop(); input.value = ''; }
+  if (applied) { saveState(); renderAll(); renderShop(); renderBarn(); input.value = ''; }
   else { AudioEngine.playBuzzer(); showToast('Unknown cheat code', 'error'); }
 }
 
@@ -2391,17 +2259,12 @@ function switchZone(zone) {
 // EVENT LISTENERS
 // ============================================================
 function bindEvents() {
-  const btnSound = document.getElementById('btn-sound');
-  if (btnSound) btnSound.addEventListener('click', () => {
-    AudioEngine.sfxMuted = !AudioEngine.sfxMuted;
-    renderHeader();
-    if (!AudioEngine.sfxMuted) AudioEngine.playClick();
-  });
   const btnMusic = document.getElementById('btn-music');
   if (btnMusic) btnMusic.addEventListener('click', () => {
     AudioEngine.musicMuted = !AudioEngine.musicMuted;
     if (AudioEngine.musicMuted) AudioEngine.stopMusic(); else AudioEngine.startMusic();
-    AudioEngine.playClick(); renderHeader();
+    AudioEngine.playClick();
+    renderHeader();
   });
   const btnShop = document.getElementById('btn-shop');
   if (btnShop) btnShop.addEventListener('click', () => { AudioEngine.playClick(); renderShop(); openModal('shop-modal'); });
@@ -2416,6 +2279,8 @@ function bindEvents() {
   if (tab1) tab1.addEventListener('click', () => { AudioEngine.playClick(); switchZone(1); });
   const tab2 = document.getElementById('tab-zone-2');
   if (tab2) tab2.addEventListener('click', () => { AudioEngine.playClick(); switchZone(2); });
+  const tab3 = document.getElementById('tab-zone-3');
+  if (tab3) tab3.addEventListener('click', () => { AudioEngine.playClick(); switchZone(3); });
 
   for (let i = 0; i < 8; i++) {
     const bedEl = document.getElementById('bed-' + i);
@@ -2432,8 +2297,8 @@ function bindEvents() {
     if (henSlot) henSlot.addEventListener('click', () => handleHenSlotClick(i));
   }
 
-  const polterEl = document.getElementById('poltergeist-event');
-  if (polterEl) { polterEl.style.pointerEvents = 'auto'; polterEl.addEventListener('click', handlePoltergeistClick); }
+  const poltEl = document.getElementById('poltergeist-event');
+  if (poltEl) { poltEl.style.pointerEvents = 'auto'; poltEl.addEventListener('click', handlePoltergeistClick); }
   const crowEl = document.getElementById('crow-event');
   if (crowEl) { crowEl.style.pointerEvents = 'auto'; crowEl.addEventListener('click', handleCrowClick); }
   const cloverEl = document.getElementById('clover-event');
@@ -2444,6 +2309,16 @@ function bindEvents() {
   if (chickEl) { chickEl.style.pointerEvents = 'auto'; chickEl.addEventListener('click', handleChickClick); }
   const letterEl = document.getElementById('letter-event');
   if (letterEl) { letterEl.style.pointerEvents = 'auto'; letterEl.addEventListener('click', () => { AudioEngine.playClick(); openLetterModal(); }); }
+
+  const questsBtn = document.getElementById('btn-daily-quests');
+  if (questsBtn) questsBtn.addEventListener('click', openDailyQuests);
+  const questsClose = document.getElementById('btn-close-quests');
+  if (questsClose) questsClose.addEventListener('click', () => { AudioEngine.playClick(); closeModal('daily-quests-modal'); });
+
+  const streakPill = document.getElementById('streak-display');
+  if (streakPill) streakPill.addEventListener('click', openStreakModal);
+  const streakClose = document.getElementById('btn-close-streak');
+  if (streakClose) streakClose.addEventListener('click', () => { AudioEngine.playClick(); closeModal('streak-modal'); });
 
   document.querySelectorAll('.seed-option').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2484,23 +2359,17 @@ function bindEvents() {
     const wm = document.getElementById('welcome-modal'); if (wm) wm.classList.add('hidden');
     renderShop(); openModal('shop-modal');
   });
-
   const btnCoopWelcomeOk = document.getElementById('btn-coop-welcome-ok');
   if (btnCoopWelcomeOk) btnCoopWelcomeOk.addEventListener('click', () => {
     AudioEngine.playClick();
-    state.coopWelcomeSeen = true;
-    saveState();
-    const m = document.getElementById('coop-welcome-modal');
-    if (m) m.classList.add('hidden');
+    state.coopWelcomeSeen = true; saveState();
+    const m = document.getElementById('coop-welcome-modal'); if (m) m.classList.add('hidden');
   });
-
   const btnPolterGo = document.getElementById('btn-poltergeist-go');
   if (btnPolterGo) btnPolterGo.addEventListener('click', () => {
     AudioEngine.playClick();
-    state.poltergeistIntroSeen = true;
-    saveState();
-    const m = document.getElementById('poltergeist-intro-modal');
-    if (m) m.classList.add('hidden');
+    state.poltergeistIntroSeen = true; saveState();
+    const m = document.getElementById('poltergeist-intro-modal'); if (m) m.classList.add('hidden');
     openQuestionSheet('poltergeist', null, null);
   });
 
@@ -2514,6 +2383,18 @@ function bindEvents() {
   if (btnCloseHelp) btnCloseHelp.addEventListener('click', () => { AudioEngine.playClick(); closeModal('help-modal'); });
   const btnCloseSettings = document.getElementById('btn-close-settings');
   if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => { AudioEngine.playClick(); closeModal('settings-modal'); });
+  const btnOpenBackup = document.getElementById('btn-open-backup');
+  if (btnOpenBackup) btnOpenBackup.addEventListener('click', () => {
+    AudioEngine.playClick();
+    const bp = document.getElementById('backup-panel');
+    if (bp) bp.classList.toggle('hidden');
+  });
+  const btnOpenCheats = document.getElementById('btn-open-cheats');
+  if (btnOpenCheats) btnOpenCheats.addEventListener('click', () => {
+    AudioEngine.playClick();
+    const cp = document.getElementById('cheats-panel');
+    if (cp) cp.classList.toggle('hidden');
+  });
   const btnExport = document.getElementById('btn-export-save');
   if (btnExport) btnExport.addEventListener('click', exportSave);
   const btnImport = document.getElementById('btn-import-save');
@@ -2545,11 +2426,12 @@ function bindEvents() {
     if (state.coins < 150) { AudioEngine.playBuzzer(); showToast('Need 150 coins!', 'error'); return; }
     state.coins -= 150;
     state.coopUnlocked = true;
-    AudioEngine.playBuy();
+    AudioEngine.playRepair();
+    AudioEngine.haptic(25);
     showToast('Warm Coop unlocked!', 'success');
     saveState(); renderAll(); renderShop(); generateOrders();
     if (!state.coopWelcomeSeen) {
-      setTimeout(() => { renderCoopWelcome(); }, 200);
+      setTimeout(() => { renderCoopWelcome(); }, 400);
     }
   });
 
@@ -2560,6 +2442,7 @@ function bindEvents() {
   });
 
   setInterval(updateRefreshCooldown, 1000);
+  setInterval(renderDailyQuestsTimer, 1000);
 }
 
 // ============================================================
@@ -2567,12 +2450,14 @@ function bindEvents() {
 // ============================================================
 function init() {
   loadState();
+  initDailyQuests();
   renderAll();
   renderShop();
   renderOrders();
   renderChest();
   updateRefreshCooldown();
   bindEvents();
+  checkDailyStreak();
 
   if (!state.orders || state.orders.length === 0) generateOrders();
   if (!state.welcomeSeen) { const wm = document.getElementById('welcome-modal'); if (wm) wm.classList.remove('hidden'); }
@@ -2594,3 +2479,4 @@ function init() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+

@@ -1463,3 +1463,33 @@ window.LETTER_THANKS = [
   "You're the best!",
   "You're a lifesaver!"
 ];
+
+// ==========================================
+// DAILY QUESTS DATABASE (12 FARM + 8 COOP)
+// ==========================================
+
+window.DAILY_QUESTS_DB = [
+  // --- FARM QUESTS (zone: 1) ---
+  { id: "dq_1", zone: 1, type: "water", target: 5, text: "Water 5 crops in your garden", rewardType: "coins", rewardQty: 12 },
+  { id: "dq_2", zone: 1, type: "water", target: 8, text: "Water 8 crops in your garden", rewardType: "coins", rewardQty: 18 },
+  { id: "dq_3", zone: 1, type: "harvest", target: 4, text: "Harvest 4 ripe crops", rewardType: "coins", rewardQty: 14 },
+  { id: "dq_4", zone: 1, type: "harvest", target: 6, text: "Harvest 6 ripe crops", rewardType: "seed_carrot", rewardQty: 2 },
+  { id: "dq_5", zone: 1, type: "plant", target: 5, text: "Plant 5 seeds in your beds", rewardType: "seed_radish", rewardQty: 3 },
+  { id: "dq_6", zone: 1, type: "order", target: 2, text: "Complete 2 Neighbor Orders", rewardType: "coins", rewardQty: 15 },
+  { id: "dq_7", zone: 1, type: "order", target: 3, text: "Complete 3 Neighbor Orders", rewardType: "coins", rewardQty: 22 },
+  { id: "dq_8", zone: 1, type: "streak_ans", target: 5, text: "Answer 5 questions in a row without mistakes", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_9", zone: 1, type: "correct", target: 8, text: "Give 8 correct grammar answers", rewardType: "coins", rewardQty: 15 },
+  { id: "dq_10", zone: 1, type: "correct", target: 12, text: "Give 12 correct grammar answers", rewardType: "seed_carrot", rewardQty: 2 },
+  { id: "dq_11", zone: 1, type: "golden_rain", target: 1, text: "Trigger Golden Rain 1 time", rewardType: "coins", rewardQty: 18 },
+  { id: "dq_12", zone: 1, type: "buy_seed", target: 3, text: "Buy 3 seed packets in the Shop", rewardType: "coins", rewardQty: 10 },
+
+  // --- COOP QUESTS (zone: 2, added to pool once Warm Coop is unlocked) ---
+  { id: "dq_13", zone: 2, type: "feed_hen", target: 2, text: "Feed your hens 2 times in Warm Coop", rewardType: "coins", rewardQty: 16 },
+  { id: "dq_14", zone: 2, type: "feed_hen", target: 4, text: "Feed your hens 4 times in Warm Coop", rewardType: "seed_wheat", rewardQty: 2 },
+  { id: "dq_15", zone: 2, type: "collect_egg", target: 2, text: "Collect 2 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_16", zone: 2, type: "collect_egg", target: 3, text: "Collect 3 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 28 },
+  { id: "dq_17", zone: 2, type: "coop_correct", target: 6, text: "Answer 6 questions in Warm Coop", rewardType: "coins", rewardQty: 16 },
+  { id: "dq_18", zone: 2, type: "coop_correct", target: 10, text: "Answer 10 questions in Warm Coop", rewardType: "seed_wheat", rewardQty: 2 },
+  { id: "dq_19", zone: 2, type: "harvest_wheat", target: 3, text: "Harvest 3 Golden Wheat crops", rewardType: "coins", rewardQty: 18 },
+  { id: "dq_20", zone: 2, type: "order", target: 4, text: "Complete 4 Neighbor Orders", rewardType: "coins", rewardQty: 25 }
+];
