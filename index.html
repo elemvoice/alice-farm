@@ -16,10 +16,10 @@
   <header id="top-header">
     <div id="header-left">
       <div id="coins-display" class="pill"><span class="coin-icon"></span><span id="coins-amount">30</span></div>
-      <div id="streak-display" class="pill">🔥 <span id="streak-amount">0</span></div>
       <div id="golden-rain-pill" class="pill">⚡ <span id="golden-rain-text">0/5</span></div>
     </div>
     <div id="header-right">
+      <button id="streak-display" class="tactile-btn" type="button" aria-label="Daily Streak">🔥</button>
       <button id="btn-chest" class="tactile-btn chest-btn" aria-label="Inventory Chest">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <rect x="3" y="9" width="18" height="11" rx="1.5" fill="#8b5a2b" stroke="#4a2f1a" stroke-width="1.3"/>
@@ -33,7 +33,6 @@
       </button>
       <button id="btn-shop" class="tactile-btn" aria-label="Shop">🛒</button>
       <button id="btn-music" class="tactile-btn" aria-label="Music toggle">🎵</button>
-      <button id="btn-help" class="tactile-btn" aria-label="How to Play">💡</button>
       <button id="btn-settings" class="tactile-btn" aria-label="Settings">⚙️</button>
     </div>
   </header>
@@ -279,7 +278,7 @@
     <div class="modal-content welcome-card">
       <div class="welcome-icon">👻</div>
       <h2 class="welcome-title">Poltergeist!</h2>
-      <p class="welcome-text">👻 A mischievous Poltergeist froze your garden! Answer a 30-second blitz question to banish it for +10 bonus coins — if you fail or run out of time, it steals 10 coins (unless a Salt Circle protects your farm)!</p>
+      <p class="welcome-text">👻 A mischievous Poltergeist froze your garden! Answer a 30-second blitz question to banish it for +10 bonus coins — if you fail or run out of time, it steals 10% of your coins, up to 10 (unless a Salt Circle protects your farm)!</p>
       <button id="btn-poltergeist-go" class="tactile-btn primary welcome-shop-btn">Let's go</button>
     </div>
   </div>
@@ -328,7 +327,7 @@
 
   <div id="seed-picker" class="popover hidden">
     <div class="seed-picker-content">
-      <button class="seed-option" data-seed="radish">🌱 Radish Seed <span class="seed-count" data-count="radish">×0</span></button>
+      <button class="seed-option" data-seed="radish">🌱 Pepper Seed <span class="seed-count" data-count="radish">×0</span></button>
       <button class="seed-option" data-seed="carrot">🥕 Carrot Seed <span class="seed-count" data-count="carrot">×0</span></button>
       <button class="seed-option" data-seed="wheat">🌾 Wheat Seed <span class="seed-count" data-count="wheat">×0</span></button>
       <button class="seed-option cancel-seed">✖ Cancel</button>
@@ -422,8 +421,8 @@
         <h4>FARM</h4>
         <p><strong>🌱 Planting & Watering.</strong> Buy seeds in the 🛒 Shop, plant them on open beds, and tap to water. Answer grammar questions to grow your crops!</p>
         <p><strong>🥕 Harvesting & Orders.</strong> Harvest ripe crops and fill Neighbor Orders at the bottom for coins.</p>
-        <p><strong>⚡ Golden Rain.</strong> Answer 5 questions in a row (4 with the Coffee Corner!) to trigger 2x rewards for the next 3 questions.</p>
-        <p><strong>🐦‍⬛ Crows & 👻 Poltergeist.</strong> Tap the crow or the poltergeist and solve the 30s blitz. Explore the store to help you against them.</p>
+        <p><strong>⚡ Golden Rain.</strong> Answer 5 questions in a row (4 with the Coffee Corner!) to trigger 2x rewards for the next 5 questions.</p>
+        <p><strong>🐦‍⬛ Crows & 👻 Poltergeist.</strong> Tap the crow or the poltergeist and solve the 30s blitz. If the Poltergeist wins, it steals 10% of your coins, up to 10, unless a Salt Circle protects your farm.</p>
         <p><strong>✨ Decor, Flowers & Tiers.</strong> Place flowers and decoration items to make your farm look cozier and get benefits. There are Bronze, Silver and Gold tiers to unlock.</p>
 
         <h4>COOP</h4>
@@ -440,6 +439,8 @@
         <h2 class="modal-title">⚙️ Settings</h2>
         <button id="btn-close-settings" class="tactile-btn close-btn">✖</button>
       </div>
+      <button id="btn-help" class="tactile-btn full-width">💡 Help</button>
+      <button id="btn-open-stats" class="tactile-btn full-width">📊 Stats</button>
       <button id="btn-open-backup" class="tactile-btn full-width">💾 Export / Import</button>
       <div id="backup-panel" class="settings-panel hidden">
         <button id="btn-export-save" class="tactile-btn full-width">Export Save (Base64)</button>
@@ -453,6 +454,26 @@
         <button id="btn-apply-cheat" class="tactile-btn full-width">Apply Cheat</button>
       </div>
       <button id="btn-reset-save" class="tactile-btn danger full-width">Reset All Progress</button>
+    </div>
+  </div>
+
+  <div id="stats-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">📊 Stats</h2>
+        <button id="btn-close-stats" class="tactile-btn close-btn">✖</button>
+      </div>
+      <div id="stats-panel" class="stats-grid"></div>
+    </div>
+  </div>
+
+  <div id="unlock-modal" class="modal-overlay hidden">
+    <div class="modal-content welcome-card">
+      <div class="welcome-icon">✨</div>
+      <h2 class="welcome-title">New Unlocks!</h2>
+      <p class="welcome-text">These shop items are ready for you:</p>
+      <div id="unlock-items" class="unlock-list"></div>
+      <button id="btn-unlock-nice" class="tactile-btn primary welcome-shop-btn">Nice!</button>
     </div>
   </div>
 

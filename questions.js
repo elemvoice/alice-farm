@@ -1383,7 +1383,7 @@ level: 1,
 sender: "Luna",
 recipient: "Neville",
 segments: [
-"Dear Neville,\nI lost my favorite radish earrings near ",
+"Dear Neville,\nI lost my favorite pepper earrings near ",
 { initial: "a", answer: "the", hint: "There is one specific Forbidden Forest at Hogwarts." },
 " Forbidden Forest. I think ",
 { initial: "a", answer: "-", hint: "Plural species/creatures in general take no article." },

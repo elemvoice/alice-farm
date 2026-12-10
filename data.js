@@ -4,9 +4,9 @@
 // CROP DATA
 // ============================================================
 const CROP_DATA = {
-  radish: { name: 'Radish', emoji: '🌶️', seedCost: 5, waters: 1, sellPrice: 8, level: 1 },
+  radish: { name: 'Pepper', emoji: '🌶️', seedCost: 5, waters: 1, sellPrice: 8, level: 1 },
   carrot: { name: 'Carrot', emoji: '🥕', seedCost: 12, waters: 2, sellPrice: 20, level: 1 },
-  wheat: { name: 'Golden Wheat', emoji: '🌾', seedCost: 20, waters: 3, sellPrice: 35, level: 2 }
+  wheat: { name: 'Golden Wheat', emoji: '🌾', seedCost: 20, waters: 2, sellPrice: 35, level: 2 }
 };
 
 const BED_PRICES = [0, 0, 50, 90, 140, 200, 280, 380];
@@ -18,9 +18,9 @@ const ORDER_ITEM_VALUES = { radish: 8, carrot: 20, wheat: 35, egg: 50 };
 // SHOP CATALOGS
 // ============================================================
 const SHOP_CROPS = [
-  { id: 'radish', name: 'Radish Seeds', icon: '🌱', price: 5, desc: 'Water once to grow. Sells for 8' },
+  { id: 'radish', name: 'Pepper Seeds', icon: '🌱', price: 5, desc: 'Water once to grow. Sells for 8' },
   { id: 'carrot', name: 'Carrot Seeds', icon: '🥕', price: 12, desc: 'Water twice to grow. Sells for 20' },
-  { id: 'wheat', name: 'Golden Wheat', icon: '🌾', price: 20, desc: 'Water 3 times to grow. Sells for 35', requiresCoop: true }
+  { id: 'wheat', name: 'Golden Wheat', icon: '🌾', price: 20, desc: 'Water 2 times to grow. Sells for 35', requiresCoop: true }
 ];
 
 const SHOP_PETS = [

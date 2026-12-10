@@ -24,7 +24,9 @@ const DEFAULT_STATE = {
   coins: 30,
   streak: 1,
   lastLoginDate: '',
+  lastStreakResetTime: 0,
   streakClaimedToday: false,
+  streakChestOpened: false,
   combo: 0,
   goldenRainActive: false,
   goldenRainLeft: 0,
@@ -61,7 +63,9 @@ const DEFAULT_STATE = {
   flowersFullToastShown: false,
   deck: { 1: [], 2: [] },
   letterDeck: [],
-  activeLetter: null
+  activeLetter: null,
+  letterUsedThisCycle: false,
+  stats: { totalAnswered: 0, correctAnswers: 0, wrongAnswers: 0, ordersCompleted: 0 }
 };
 
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -104,10 +108,34 @@ function mergeDefaults(saved) {
       base.placedFlowers = saved.placedFlowers.length === 8 ? saved.placedFlowers.slice() : [null, null, null, null, null, null, null, null];
     } else if (k === 'dailyQuests' && Array.isArray(saved.dailyQuests)) {
       base.dailyQuests = saved.dailyQuests.slice();
+    } else if (k === 'stats') {
+      const s = saved.stats || {};
+      base.stats = {
+        totalAnswered: s.totalAnswered || 0,
+        correctAnswers: s.correctAnswers || 0,
+        wrongAnswers: s.wrongAnswers || 0,
+        ordersCompleted: s.ordersCompleted || 0
+      };
     } else {
       base[k] = saved[k];
     }
   });
+  if (saved.lastStreakResetTime === undefined) {
+    const today = new Date().toDateString();
+    if (saved.streakClaimedToday && saved.lastLoginDate === today) {
+      base.lastStreakResetTime = Date.now();
+    } else {
+      base.lastStreakResetTime = 0;
+      if (saved.streakClaimedToday && saved.lastLoginDate && saved.lastLoginDate !== today) {
+        base.streak = (typeof saved.streak === 'number' ? saved.streak : base.streak) + 1;
+        base.streakClaimedToday = false;
+        base.streakChestOpened = false;
+      }
+    }
+  }
+  if (!base.stats || typeof base.stats !== 'object') {
+    base.stats = { totalAnswered: 0, correctAnswers: 0, wrongAnswers: 0, ordersCompleted: 0 };
+  }
   return base;
 }
 
@@ -312,6 +340,69 @@ function totalChestItems() {
   return total;
 }
 
+function ensureStats() {
+  if (!state.stats || typeof state.stats !== 'object') {
+    state.stats = { totalAnswered: 0, correctAnswers: 0, wrongAnswers: 0, ordersCompleted: 0 };
+  }
+  ['totalAnswered', 'correctAnswers', 'wrongAnswers', 'ordersCompleted'].forEach((k) => {
+    if (typeof state.stats[k] !== 'number') state.stats[k] = 0;
+  });
+}
+
+function recordAnswer(correct) {
+  ensureStats();
+  state.stats.totalAnswered += 1;
+  if (correct) state.stats.correctAnswers += 1;
+  else state.stats.wrongAnswers += 1;
+}
+
+function cropLabel(id) {
+  return (CROP_DATA[id] && CROP_DATA[id].name) ? CROP_DATA[id].name : id;
+}
+
+function isStreakBonusReady() {
+  return !state.streakClaimedToday && (Date.now() - (state.lastStreakResetTime || 0)) >= 86400000;
+}
+
+function checkFarmUnlocks(oldPts, newPts) {
+  const items = [];
+  if (oldPts < 80 && newPts >= 80) {
+    items.push({ icon: '🌾', name: 'Golden Wheat' });
+    items.push({ icon: '🐔', name: "Lil' Hen" });
+  }
+  if (oldPts < 100 && newPts >= 100) {
+    items.push({ icon: '🌷', name: 'Pink Tulip' });
+  }
+  if (!items.length) return;
+  const list = document.getElementById('unlock-items');
+  if (list) {
+    list.innerHTML = items.map((it) => {
+      return '<div class="unlock-item"><span class="unlock-icon">' + it.icon + '</span><span>' + it.name + '</span></div>';
+    }).join('');
+  }
+  if (getStarsEarned(newPts) <= getStarsEarned(oldPts)) AudioEngine.playHooray();
+  const modal = document.getElementById('unlock-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function renderStatsPanel() {
+  ensureStats();
+  const panel = document.getElementById('stats-panel');
+  if (!panel) return;
+  const s = state.stats;
+  const accuracy = s.totalAnswered > 0 ? Math.round((s.correctAnswers / s.totalAnswered) * 100) : 0;
+  const rows = [
+    ['Questions answered', s.totalAnswered],
+    ['Correct answers', s.correctAnswers],
+    ['Wrong answers', s.wrongAnswers],
+    ['Accuracy', accuracy + '%'],
+    ['Orders completed', s.ordersCompleted]
+  ];
+  panel.innerHTML = rows.map((row) => {
+    return '<div class="stat-row"><span>' + row[0] + '</span><strong>' + row[1] + '</strong></div>';
+  }).join('');
+}
+
 function checkTierUp(zone, oldPts, newPts) {
   const oldStars = getStarsEarned(oldPts);
   const newStars = getStarsEarned(newPts);
@@ -334,8 +425,8 @@ function checkTierUp(zone, oldPts, newPts) {
 function renderHeader() {
   const coinsEl = document.getElementById('coins-amount');
   if (coinsEl) coinsEl.textContent = state.coins;
-  const streakEl = document.getElementById('streak-amount');
-  if (streakEl) streakEl.textContent = state.streak;
+  const streakBtn = document.getElementById('streak-display');
+  if (streakBtn) streakBtn.classList.toggle('streak-ready', isStreakBonusReady());
 
   const chestBadge = document.getElementById('chest-badge');
   if (chestBadge) {
@@ -510,6 +601,7 @@ function renderFarm() {
     if (bed.crop) {
       const data = CROP_DATA[bed.crop];
       const needed = data ? data.waters : 1;
+      if (data && !bed.ripe && bed.watersDone >= data.waters) bed.ripe = true;
       let icon = '🌱';
       if (bed.ripe) icon = data ? data.emoji : '🌱';
       else if (bed.watersDone > 0) icon = '🌿';
@@ -518,6 +610,12 @@ function renderFarm() {
       cropEl.textContent = icon;
       if (bed.ripe) cropEl.classList.add('ripe'); else cropEl.classList.add('growing');
       bedEl.appendChild(cropEl);
+      if (!bed.ripe && data && data.emoji) {
+        const badge = document.createElement('span');
+        badge.className = 'crop-badge';
+        badge.textContent = data.emoji;
+        bedEl.appendChild(badge);
+      }
       if (!bed.ripe && bed.watersDone > 0) {
         const pill = document.createElement('span');
         pill.className = 'bed-water-pill';
@@ -602,19 +700,20 @@ function renderCoop() {
     }
     if (hen) {
       slotEl.classList.add('owned');
+      const henEl = document.createElement('span');
+      henEl.className = 'hen';
+      henEl.textContent = '🐔';
+      slotEl.appendChild(henEl);
       if (hen.ready) {
         const eggEl = document.createElement('span');
         eggEl.className = 'hen-ready-egg';
         eggEl.textContent = '🥚';
         slotEl.appendChild(eggEl);
-      } else {
-        slotEl.textContent = '🐔';
-        if (hen.watersDone > 0) {
-          const pill = document.createElement('span');
-          pill.className = 'hen-egg-pill';
-          pill.textContent = hen.watersDone + '/2 🥚';
-          slotEl.appendChild(pill);
-        }
+      } else if (hen.watersDone > 0) {
+        const pill = document.createElement('span');
+        pill.className = 'hen-egg-pill';
+        pill.textContent = hen.watersDone + '/2 🥚';
+        slotEl.appendChild(pill);
       }
     }
   }
@@ -748,12 +847,23 @@ function triggerRandomEvent(zone) {
   }
 }
 
+function isPlayerStuck() {
+  const seeds = (state.seeds.radish || 0) + (state.seeds.carrot || 0) + (state.seeds.wheat || 0);
+  const planted = (state.beds || []).some((b) => b && b.crop);
+  const ripe = (state.beds || []).some((b) => b && b.ripe);
+  const fulfillable = (state.orders || []).some((o) => o && !o.claimed && canFulfillOrder(o));
+  const claimable = (state.dailyQuests || []).some((q) => q && !q.claimed && q.progress >= q.target);
+  return state.coins < 5 && seeds === 0 && !planted && !ripe && !fulfillable && !claimable;
+}
+
 function checkLetterTrigger() {
   const letterEl = document.getElementById('letter-event');
   if (!letterEl) return;
   if (state.activeLetter) { letterEl.classList.remove('hidden'); return; }
-  const anyOrderIncomplete = !state.orders || state.orders.length === 0 || state.orders.some((o) => !o.claimed);
-  if (anyOrderIncomplete) { letterEl.classList.add('hidden'); return; }
+  if (state.letterUsedThisCycle) { letterEl.classList.add('hidden'); return; }
+  const orders = state.orders || [];
+  const allClaimed = orders.length > 0 && orders.every((o) => o.claimed);
+  if (!allClaimed && !isPlayerStuck()) { letterEl.classList.add('hidden'); return; }
   if (letterEl.classList.contains('hidden')) {
     letterEl.classList.remove('hidden');
     AudioEngine.playPopUp();
@@ -928,18 +1038,25 @@ function openDailyQuests() {
 // ============================================================
 // 8-DAY STREAK CHESTS
 // ============================================================
-function checkDailyStreak() {
-  const today = new Date().toDateString();
-  if (state.lastLoginDate !== today) {
-    if (!state.lastLoginDate) state.streak = 1;
-    else state.streak = (state.streak || 0) + 1;
-    state.lastLoginDate = today;
+let streakAutoOpened = false;
+
+function checkDailyStreak(force) {
+  const expired = (Date.now() - (state.lastStreakResetTime || 0)) >= 86400000;
+  let shouldOpen = false;
+  if (expired && state.streakClaimedToday) {
+    state.streak = (state.streak || 0) + 1;
     state.streakClaimedToday = false;
+    state.streakChestOpened = false;
+    state.lastLoginDate = new Date().toDateString();
     saveState();
-    setTimeout(() => { openStreakModal(); }, 400);
-  } else {
-    renderStreakChests();
+    streakAutoOpened = true;
+    shouldOpen = true;
+  } else if (expired && !state.streakClaimedToday && (force || !streakAutoOpened)) {
+    streakAutoOpened = true;
+    shouldOpen = true;
   }
+  if (shouldOpen) openStreakModal(true);
+  renderHeader();
 }
 
 function renderStreakChests() {
@@ -953,46 +1070,49 @@ function renderStreakChests() {
     chest.className = 'streak-chest';
     const isActive = Math.min(state.streak, 8) === day && !state.streakClaimedToday;
     const isPast = Math.min(state.streak, 8) > day || (state.streakClaimedToday && Math.min(state.streak, 8) === day);
-    if (isActive) chest.classList.add('reward-ready');
+    const showCoins = isActive && state.streakChestOpened;
+    if (isActive && !showCoins) chest.classList.add('reward-ready');
+    if (showCoins) chest.classList.add('coins-ready');
     if (isPast) chest.classList.add('claimed');
     if (!isActive && !isPast) chest.classList.add('locked');
-    chest.innerHTML = '<span class="streak-chest-icon">' + (isPast ? '✅' : '🎁') + '</span><span>Day ' + day + (day === 8 ? '+' : '') + '</span><span>' + reward + '</span>';
-    if (isActive) chest.addEventListener('click', () => openStreakChest(day, reward));
+    if (showCoins) {
+      chest.innerHTML = '<span class="streak-coin-reward">' + coinHtml(reward) + '</span><span>Day ' + day + (day === 8 ? '+' : '') + '</span>';
+      chest.addEventListener('click', () => collectStreakReward(reward, chest));
+    } else {
+      chest.innerHTML = '<span class="streak-chest-icon">' + (isPast ? '✅' : '🎁') + '</span><span>Day ' + day + (day === 8 ? '+' : '') + '</span><span class="streak-coin-reward">' + coinHtml(reward) + '</span>';
+      if (isActive) chest.addEventListener('click', () => revealStreakCoins());
+    }
     grid.appendChild(chest);
   }
 }
 
-let pendingStreakReward = 0;
-
-function openStreakChest(day, reward) {
+function revealStreakCoins() {
   AudioEngine.playBuy();
   AudioEngine.haptic(20);
-  const popup = document.getElementById('streak-coin-popup');
-  if (!popup) return;
-  pendingStreakReward = reward;
-  popup.textContent = '+ ' + reward + ' 🪙';
-  popup.classList.remove('hidden');
-  popup.style.animation = 'none';
-  void popup.offsetWidth;
-  popup.style.animation = 'coinBounce 1s ease-out forwards';
-  popup.onclick = () => {
-    AudioEngine.playCoin();
-    AudioEngine.haptic(15);
-    state.coins += pendingStreakReward;
-    state.streakClaimedToday = true;
-    pendingStreakReward = 0;
-    popup.classList.add('hidden');
-    saveState();
-    renderHeader();
-    renderStreakChests();
-    const modal = document.getElementById('streak-modal');
-    if (modal) modal.classList.add('hidden');
-  };
+  state.streakChestOpened = true;
+  saveState();
   renderStreakChests();
 }
 
-function openStreakModal() {
-  AudioEngine.playClick();
+function collectStreakReward(reward, fromEl) {
+  AudioEngine.playCoin();
+  AudioEngine.haptic(15);
+  if (fromEl) flyCoinToWallet(fromEl);
+  state.coins += reward;
+  state.streakClaimedToday = true;
+  state.streakChestOpened = false;
+  state.lastStreakResetTime = Date.now();
+  state.lastLoginDate = new Date().toDateString();
+  streakAutoOpened = false;
+  saveState();
+  renderHeader();
+  const modal = document.getElementById('streak-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function openStreakModal(silent) {
+  if (!silent) AudioEngine.playClick();
+  else AudioEngine.playPopUp();
   renderStreakChests();
   const modal = document.getElementById('streak-modal');
   if (modal) modal.classList.remove('hidden');
@@ -1319,6 +1439,7 @@ function generateOrders() {
   }
   state.orders = orders;
   state.lastRefreshTime = Date.now();
+  state.letterUsedThisCycle = false;
   saveState();
   renderOrders();
   checkLetterTrigger();
@@ -1378,6 +1499,8 @@ function claimOrder(order, btnEl) {
   });
   state.coins += order.reward;
   order.claimed = true;
+  ensureStats();
+  state.stats.ordersCompleted += 1;
   if (btnEl) flyCoinToWallet(btnEl);
   trackQuestProgress('order', 1);
   saveState(); renderAll(); renderOrders();
@@ -1463,10 +1586,19 @@ function renderLetter() {
   checkLetterSendEnabled();
 }
 
+function articlePillsChanged() {
+  if (!state.activeLetter || !state.activeLetter.letter) return 0;
+  let count = 0;
+  state.activeLetter.letter.segments.forEach((seg, idx) => {
+    if (typeof seg !== 'string' && state.activeLetter.changed[idx]) count += 1;
+  });
+  return count;
+}
+
 function checkLetterSendEnabled() {
   const sendBtn = document.getElementById('btn-send-letter');
   if (!sendBtn || !state.activeLetter) return;
-  sendBtn.disabled = !state.activeLetter.changed.every((c) => c === true);
+  sendBtn.disabled = articlePillsChanged() < 1;
 }
 
 function sendLetter() {
@@ -1498,8 +1630,10 @@ function sendLetter() {
     const oldPts = state.masteryPoints[1] || 0;
     state.masteryPoints[1] = oldPts + 5;
     checkTierUp(1, oldPts, state.masteryPoints[1]);
+    checkFarmUnlocks(oldPts, state.masteryPoints[1]);
     state.coins += 10;
     state.lastRefreshTime = (state.lastRefreshTime || 0) - 60000;
+    state.letterUsedThisCycle = true;
     state.activeLetter = null;
     const letterEl = document.getElementById('letter-event');
     if (letterEl) letterEl.classList.add('hidden');
@@ -1686,9 +1820,10 @@ function handlePoltergeistFail() {
     state.poltergeistActive = false;
     showToast('⭕ Your Salt Circle flashed blue and protected your coins!', 'success');
   } else {
-    state.coins = Math.max(0, state.coins - 10);
+    const stolen = Math.min(10, Math.floor(state.coins * 0.1));
+    state.coins = Math.max(0, state.coins - stolen);
     state.poltergeistActive = false;
-    showToast('👻 The Ghost stole 10 coins!', 'error');
+    showToast('👻 The Ghost stole ' + stolen + ' coins!', 'error');
   }
   saveState(); renderAll();
 }
@@ -1805,6 +1940,7 @@ function checkAnswer() {
   returnQuestionToBottom(q);
 
   if (isCorrect) {
+    recordAnswer(true);
     AudioEngine.playCorrect();
     AudioEngine.haptic(15);
     let coinReward = (questionDeck.mode === 'blitz' || questionDeck.mode === 'poltergeist' || questionDeck.mode === 'chick') ? 2 : 1;
@@ -1816,15 +1952,16 @@ function checkAnswer() {
       const oldPts = state.masteryPoints[az] || 0;
       state.masteryPoints[az] = oldPts + masteryGain;
       checkTierUp(az, oldPts, state.masteryPoints[az]);
+      if (az === 1) checkFarmUnlocks(oldPts, state.masteryPoints[az]);
     }
     state.combo += 1;
 
     const goldenTarget = state.placedDecor.indexOf('coffee_corner') !== -1 ? 4 : 5;
     if (state.combo >= goldenTarget && !state.goldenRainActive) {
       state.goldenRainActive = true;
-      state.goldenRainLeft = 3;
+      state.goldenRainLeft = 5;
       AudioEngine.playGoldenRain();
-      showToast('⚡ Golden Rain! 2x rewards for 3 questions!', 'success');
+      showToast('⚡ Golden Rain! 2x rewards for 5 questions!', 'success');
       trackQuestProgress('golden_rain', 1);
     } else if (state.goldenRainActive) {
       state.goldenRainLeft -= 1;
@@ -1901,6 +2038,7 @@ function checkAnswer() {
     return;
   }
 
+  recordAnswer(false);
   AudioEngine.playWrong();
   state.combo = 0;
   const az2 = state.activeZone;
@@ -1908,6 +2046,7 @@ function checkAnswer() {
     const oldPts = state.masteryPoints[az2] || 0;
     state.masteryPoints[az2] = oldPts + 1;
     checkTierUp(az2, oldPts, state.masteryPoints[az2]);
+    if (az2 === 1) checkFarmUnlocks(oldPts, state.masteryPoints[az2]);
   }
   trackQuestProgress('streak_reset', 0);
 
@@ -1982,7 +2121,7 @@ function plantSeed(bedIndex, seedId) {
   if (!bed || !bed.unlocked || bed.crop) return;
   if (!state.seeds[seedId] || state.seeds[seedId] <= 0) {
     AudioEngine.playBuzzer();
-    showToast('No ' + seedId + ' seeds! Buy some in the Shop.', 'error');
+    showToast('No ' + cropLabel(seedId) + ' seeds! Buy some in the Shop.', 'error');
     return;
   }
   state.seeds[seedId] -= 1;
@@ -1990,7 +2129,7 @@ function plantSeed(bedIndex, seedId) {
   AudioEngine.playPlant();
   AudioEngine.haptic(15);
   trackQuestProgress('plant', 1);
-  showToast('Planted ' + seedId + '!', 'success');
+  showToast('Planted ' + cropLabel(seedId) + '!', 'success');
   saveState(); renderAll();
 }
 
@@ -2003,7 +2142,7 @@ function harvestBed(bedIndex) {
   AudioEngine.haptic(15);
   trackQuestProgress('harvest', 1);
   if (crop === 'wheat') trackQuestProgress('harvest_wheat', 1);
-  showToast('Harvested 1 ' + crop + '!', 'success');
+  showToast('Harvested 1 ' + cropLabel(crop) + '!', 'success');
   bed.crop = null; bed.watersDone = 0; bed.ripe = false;
   saveState(); renderAll(); triggerRandomEvent(state.activeZone);
 }
@@ -2212,10 +2351,17 @@ function applyCheat() {
   const z = state.activeZone;
   let applied = false;
   if (code === 'RICH') { state.coins += 500; applied = true; showToast('💰 +500 coins!', 'success'); }
-  else if (code === 'COOP') { state.masteryPoints[1] = 80; state.coins += 200; applied = true; showToast('🏡 Coop unlocked!', 'success'); }
-  else if (code === 'STAR1') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 100; checkTierUp(z, oldPts, 100); } applied = true; showToast('⭐ Star 1 on this tab!', 'success'); }
-  else if (code === 'STAR2') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 250; checkTierUp(z, oldPts, 250); } applied = true; showToast('⭐⭐ Star 2 on this tab!', 'success'); }
-  else if (code === 'STAR3') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 500; checkTierUp(z, oldPts, 500); } applied = true; showToast('⭐⭐⭐ Star 3 on this tab!', 'success'); }
+  else if (code === 'COOP') {
+    const oldPts = state.masteryPoints[1] || 0;
+    state.masteryPoints[1] = Math.max(oldPts, 80);
+    state.coins += 200;
+    checkFarmUnlocks(oldPts, state.masteryPoints[1]);
+    applied = true;
+    showToast('🏡 Coop unlocked!', 'success');
+  }
+  else if (code === 'STAR1') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 100; checkTierUp(z, oldPts, 100); if (z === 1) checkFarmUnlocks(oldPts, 100); } applied = true; showToast('⭐ Star 1 on this tab!', 'success'); }
+  else if (code === 'STAR2') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 250; checkTierUp(z, oldPts, 250); if (z === 1) checkFarmUnlocks(oldPts, 250); } applied = true; showToast('⭐⭐ Star 2 on this tab!', 'success'); }
+  else if (code === 'STAR3') { if (z !== 3) { const oldPts = state.masteryPoints[z] || 0; state.masteryPoints[z] = 500; checkTierUp(z, oldPts, 500); if (z === 1) checkFarmUnlocks(oldPts, 500); } applied = true; showToast('⭐⭐⭐ Star 3 on this tab!', 'success'); }
   else if (code === 'GHOST') {
     state.poltergeistActive = true;
     state.poltergeistIntroSeen = true;
@@ -2223,10 +2369,10 @@ function applyCheat() {
     applied = true;
     showToast('👻 Poltergeist triggered!', 'success');
   } else if (code === 'STREAK') {
-    state.lastLoginDate = '';
-    checkDailyStreak();
+    state.lastStreakResetTime = Date.now() - 86400001;
+    checkDailyStreak(true);
     applied = true;
-    showToast('🔥 New day simulated! Streak modal opened.', 'success');
+    showToast('🔥 24 hours simulated! Streak bonus is ready.', 'success');
   } else if (code === 'CROPS') {
     state.crops.radish += 3;
     state.crops.carrot += 3;
@@ -2383,6 +2529,12 @@ function bindEvents() {
   if (btnCloseHelp) btnCloseHelp.addEventListener('click', () => { AudioEngine.playClick(); closeModal('help-modal'); });
   const btnCloseSettings = document.getElementById('btn-close-settings');
   if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => { AudioEngine.playClick(); closeModal('settings-modal'); });
+  const btnOpenStats = document.getElementById('btn-open-stats');
+  if (btnOpenStats) btnOpenStats.addEventListener('click', () => { AudioEngine.playClick(); renderStatsPanel(); openModal('stats-modal'); });
+  const btnCloseStats = document.getElementById('btn-close-stats');
+  if (btnCloseStats) btnCloseStats.addEventListener('click', () => { AudioEngine.playClick(); closeModal('stats-modal'); });
+  const btnUnlockNice = document.getElementById('btn-unlock-nice');
+  if (btnUnlockNice) btnUnlockNice.addEventListener('click', () => { AudioEngine.playClick(); closeModal('unlock-modal'); });
   const btnOpenBackup = document.getElementById('btn-open-backup');
   if (btnOpenBackup) btnOpenBackup.addEventListener('click', () => {
     AudioEngine.playClick();
@@ -2441,7 +2593,7 @@ function bindEvents() {
     });
   });
 
-  setInterval(updateRefreshCooldown, 1000);
+  setInterval(() => { updateRefreshCooldown(); checkDailyStreak(false); }, 1000);
   setInterval(renderDailyQuestsTimer, 1000);
 }
 

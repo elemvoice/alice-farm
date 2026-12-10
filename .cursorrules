@@ -1,0 +1,7 @@
+Project: "Alice Farm" — mobile-first 2D English grammar farming game (HTML/CSS/Vanilla JS + Web Audio API).
+CRITICAL RULES:
+1. NEVER change `const SAVE_KEY = 'aliceFarm_v19';` in `game.js` so players never lose saved progress on updates.
+2. Keep 100% of the in-game UI text strictly in English.
+3. Maintain the modular structure (`index.html`, `style.css`, `questions.js`, `audio.js`, `data.js`, `game.js`).
+4. Always preserve responsive `100dvh` + `clamp()` mobile layout and golden `.coin-icon` styling.
+Do NOT run terminal commands or start local servers to test the app.
