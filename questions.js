@@ -229,8 +229,8 @@ window.QUESTIONS_DB = [
     type: "builder",
     context: "Ask politely for a morning drink",
     words: ["Can", "you", "make", "a", "cup", "of", "coffee?"],
-    hint: "Start with the modal verb 'Can' and use 'a' for one non-specific cup.",
-    explanation: "In requests we start with 'Can you...', and 'a cup' uses 'a' because it's one non-specific cup."
+    hint: "Start with 'Can you' + verb + 'a cup of coffee?'.",
+    explanation: "In polite requests we use 'Can you...', and 'a cup' takes 'a' because it means any one cup."
   },
   {
     id: 122,
@@ -239,7 +239,7 @@ window.QUESTIONS_DB = [
     type: "builder",
     context: "Give Felya the ultimate compliment",
     words: ["Felya", "is", "the", "cutest", "cat", "ever."],
-    hint: "Subject + 'is' + superlative form with its mandatory article.",
+    hint: "Subject + 'is' + 'the' + superlative adjective + 'cat ever.'",
     explanation: "Superlative adjectives like 'cutest' always require 'the' before them."
   },
   {
@@ -248,9 +248,9 @@ window.QUESTIONS_DB = [
     topic: "Articles & Word Order",
     type: "builder",
     context: "Tell about a successful trip to the decor shop",
-    words: ["I", "found", "some", "cozy", "decor", "items."],
-    hint: "Start with 'I found' and place the adjective before the noun.",
-    explanation: "We use 'some' with plural countable nouns ('items') when the exact number isn't important."
+    words: ["I", "found", "a", "lamp", "for", "the", "bedroom."],
+    hint: "Subject + 'found' + 'a lamp' (first mention) + 'for the bedroom' (specific room).",
+    explanation: "Use 'a' for one lamp mentioned for the first time, and 'the' for the specific bedroom."
   },
   {
     id: 124,
@@ -258,9 +258,9 @@ window.QUESTIONS_DB = [
     topic: "Articles & Word Order",
     type: "builder",
     context: "Share a small skincare purchase",
-    words: ["She", "bought", "a", "new", "face", "mask."],
-    hint: "Subject + past verb + article + adjectives + noun.",
-    explanation: "One singular countable item mentioned for the first time takes 'a' before 'new'."
+    words: ["She", "bought", "an", "aloe", "mask", "today."],
+    hint: "Subject + 'bought' + 'an' (vowel sound in 'aloe') + 'mask today.'",
+    explanation: "One singular item mentioned for the first time starting with a vowel sound ('aloe') takes 'an'."
   },
   {
     id: 125,
@@ -268,60 +268,60 @@ window.QUESTIONS_DB = [
     topic: "Articles & Word Order",
     type: "builder",
     context: "Mention the iconic car from Supernatural",
-    words: ["Sam", "and", "Dean", "drive", "a", "classic", "car."],
-    hint: "Who drives? Put the names first, then the verb and object.",
-explanation: "'A classic car' uses 'a' because it's one singular countable object starting with a consonant sound."
-},
-{
-id: 126,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Talk about a mystical evening atmosphere",
-words: ["The", "full", "moon", "is", "bright", "tonight."],
-hint: "Remember which article we use for unique things in the sky.",
-explanation: "The moon is unique, so we always start with 'The'."
-},
-{
-id: 127,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Describe your favorite morning state",
-words: ["Sleeping", "in", "is", "the", "best", "feeling."],
-hint: "Start with 'Sleeping in' as the subject of the sentence.",
-explanation: "We use 'the' before the superlative adjective 'best'."
-},
-{
-id: 128,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Share a little esoteric habit",
-words: ["I", "keep", "an", "amethyst", "on", "my", "desk."],
-hint: "Use 'an' before the crystal name because it starts with a vowel sound.",
-explanation: "'An amethyst' means one crystal mentioned for the first time, starting with a vowel sound."
-},
-{
-id: 129,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Talk about apartment renovation plans",
-words: ["We", "need", "an", "aesthetic", "mirror", "here."],
-hint: "Put 'an' right before 'aesthetic'.",
-explanation: "One mirror mentioned for the first time + vowel sound in 'aesthetic' -> 'an aesthetic mirror'."
-},
-{
-id: 130,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Describe a peaceful evening with your cat",
-words: ["Felya", "loves", "the", "warm", "fluffy", "blanket."],
-hint: "Felya + verb + 'the' + two adjectives + noun.",
-explanation: "'The' points to the specific favorite blanket she always sleeps on."
-},
+    words: ["The", "brothers", "drive", "a", "black", "Impala."],
+    hint: "'The brothers' + 'drive' + 'a black Impala.'",
+    explanation: "'A black Impala' takes 'a' because it introduces one singular countable car."
+  },
+  {
+    id: 126,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Talk about a mystical evening atmosphere",
+    words: ["The", "moon", "looks", "so", "bright", "tonight."],
+    hint: "Unique object in the sky ('The moon') + 'looks so bright tonight.'",
+    explanation: "There is only one moon in our sky, so we always use 'The'."
+  },
+  {
+    id: 127,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Describe your favorite morning state",
+    words: ["Sleeping", "in", "is", "the", "best", "feeling."],
+    hint: "Start with 'Sleeping in' + 'is' + 'the best feeling.'",
+    explanation: "Superlative adjectives ('best') always take 'the'."
+  },
+  {
+    id: 128,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Share a little esoteric habit",
+    words: ["I", "keep", "an", "amethyst", "on", "my", "desk."],
+    hint: "Subject + 'keep' + 'an amethyst' (vowel sound) + 'on my desk.'",
+    explanation: "'An amethyst' means one crystal mentioned for the first time, starting with a vowel sound."
+  },
+  {
+    id: 129,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Talk about apartment renovation plans",
+    words: ["We", "need", "an", "oval", "mirror", "here."],
+    hint: "Subject + 'need' + 'an' (vowel sound in 'oval') + 'mirror here.'",
+    explanation: "One mirror mentioned for the first time + vowel sound in 'oval' -> 'an oval mirror'."
+  },
+  {
+    id: 130,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Describe a peaceful evening with your cat",
+    words: ["Felya", "loves", "the", "blanket", "on", "the", "bed."],
+    hint: "Felya + 'loves' + 'the blanket' + 'on the bed.'",
+    explanation: "'The' points to the specific blanket lying on that specific bed."
+  },
 {
 id: 131,
     level: 1,
@@ -360,7 +360,7 @@ id: 131,
     level: 1,
     topic: "Articles",
     type: "choice",
-    question: "Luna Lovegood believes in ___ Nargles and Crumple-Horned Snorkacks.",
+    question: "Luna Lovegood believes in ___ weird creatures.",
     options: ["-", "a", "an", "the"],
     answer: "-",
     hint: "Plural nouns representing a whole group or species in general.",
@@ -429,7 +429,7 @@ id: 131,
     question: "___ clay mask once a week keeps my skin super clean.",
     options: ["A", "An", "The", "-"],
     answer: "A",
-    hint: "Meaning 'one clay mask' in general + consonant sound ('clay').",
+    hint: "Meaning one clay mask', just any + consonant sound ('clay').",
     explanation: "Here 'a clay mask' means any one treatment per week, starting with a consonant sound — use 'A'."
   },
   {
@@ -548,9 +548,9 @@ id: 131,
     topic: "Articles & Word Order",
     type: "builder",
     context: "Talk about Harry's famous pet",
-    words: ["Harry", "has", "a", "snowy", "white", "owl."],
-    hint: "Subject + 'has' + 'a' + two adjectives + noun.",
-    explanation: "One singular countable pet mentioned for the first time takes 'a'."
+    words: ["Harry", "has", "an", "owl", "from", "Hagrid."],
+    hint: "Subject + 'has' + 'an owl' (vowel sound) + 'from Hagrid.'",
+    explanation: "One singular pet mentioned for the first time starting with a vowel sound ('owl') takes 'an'."
   },
   {
     id: 152,
@@ -559,8 +559,8 @@ id: 131,
     type: "builder",
     context: "Describe the Hogwarts Express platform",
     words: ["The", "train", "leaves", "from", "platform", "nine."],
-    hint: "Start with 'The train' because we mean that specific Hogwarts train.",
-    explanation: "'The train' refers to the specific train everyone knows from the story."
+    hint: "Start with 'The train' + 'leaves from platform nine.'",
+    explanation: "'The train' refers to the specific Hogwarts train, and numbered platforms take no article."
   },
   {
     id: 153,
@@ -569,7 +569,7 @@ id: 131,
     type: "builder",
     context: "Share a quick makeup tip",
     words: ["I", "always", "use", "an", "eye", "cream."],
-    hint: "Use 'an' before 'eye' because it starts with a vowel sound.",
+    hint: "I + 'always use' + 'an eye cream.'",
     explanation: "'An eye cream' uses 'an' because 'eye' begins with a vowel sound."
   },
   {
@@ -578,8 +578,8 @@ id: 131,
     topic: "Articles & Word Order",
     type: "builder",
     context: "Compliment a neat hairstyle",
-    words: ["That", "is", "the", "prettiest", "hair", "clip."],
-    hint: "Superlative adjectives like 'prettiest' always need 'the'.",
+    words: ["This", "hair", "clip", "is", "the", "prettiest."],
+    hint: "'This hair clip' + 'is' + 'the prettiest.'",
     explanation: "Superlative forms ('the prettiest') always take the definite article 'the'."
   },
   {
@@ -589,7 +589,7 @@ id: 131,
     type: "builder",
     context: "Mention a classic mystery topic",
     words: ["She", "is", "reading", "an", "alien", "story."],
-    hint: "Put 'an' before 'alien' (vowel sound).",
+    hint: "She + 'is reading' + 'an alien story.'",
     explanation: "One story introduced for the first time + vowel sound in 'alien' -> 'an alien story'."
   },
   {
@@ -599,49 +599,40 @@ id: 131,
     type: "builder",
     context: "Talk about secret archives",
     words: ["The", "files", "are", "in", "a", "locked", "box."],
-hint: "'The files' (specific) + 'a locked box' (one box mentioned first time).",
-explanation: "'A locked box' uses 'a' because it introduces one singular box starting with a consonant sound."
-},
-{
-id: 157,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Describe a cozy sewing project",
-words: ["I", "am", "sewing", "a", "cute", "linen", "dress."],
-hint: "Subject + 'am sewing' + 'a' + adjectives + noun.",
-explanation: "One singular countable dress introduced for the first time takes 'a'."
-},
-{
-id: 158,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Ask for a small sewing supply",
-words: ["Do", "you", "have", "an", "extra", "button?"],
-hint: "Use 'an' before 'extra' because it starts with a vowel sound.",
-explanation: "'An extra button' uses 'an' for one non-specific button starting with a vowel sound."
-},
-{
-id: 159,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Talk about choosing fabric colors",
-words: ["The", "velvet", "fabric", "feels", "super", "soft."],
-hint: "Start with 'The' when talking about the specific fabric in your hands.",
-explanation: "'The velvet fabric' refers to the specific piece of fabric being examined."
-},
-{
-id: 160,
-level: 1,
-topic: "Articles & Word Order",
-type: "builder",
-context: "Share a Hogwarts potion fact",
-words: ["Felix", "Felicis", "is", "a", "lucky", "potion."],
-hint: "Subject + 'is' + 'a' + adjective + noun.",
-explanation: "Defines what one bottle/type of Felix Felicis is using 'a' before a consonant sound."
-},
+    hint: "'The files are' + 'in a locked box.'",
+    explanation: "'A locked box' uses 'a' because it introduces one singular box starting with a consonant sound."
+  },
+  {
+    id: 157,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Describe a cozy sewing project",
+    words: ["I", "am", "sewing", "a", "dress", "from", "linen."],
+    hint: "'I am sewing' + 'a dress' + 'from linen.'",
+    explanation: "One singular countable dress takes 'a', while material 'linen' used generally takes no article."
+  },
+  {
+    id: 158,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Ask for a small sewing supply",
+    words: ["Do", "you", "have", "an", "extra", "button?"],
+    hint: "'Do you have' + 'an extra button?'",
+    explanation: "'An extra button' uses 'an' for one non-specific button starting with a vowel sound."
+  },
+  {
+    id: 159,
+    level: 1,
+    topic: "Articles & Word Order",
+    type: "builder",
+    context: "Talk about choosing fabric colors",
+    words: ["The", "velvet", "fabric", "feels", "super", "soft."],
+    hint: "'The velvet fabric' + 'feels super soft.'",
+    explanation: "'The velvet fabric' refers to the specific piece of fabric being examined."
+  },
+
 
 
 // ==========================================
@@ -870,109 +861,113 @@ hint: "A general truth about plural 'products'.",
 explanation: "General truths use Present Simple, and plural 'products' takes the base verb 'make'."
 },
 {
-id: 221,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Describe what Felya is doing right now",
-words: ["Felya", "is", "chasing", "a", "sunbeam", "now."],
-hint: "Subject + 'is' + verb-ing + object.",
-explanation: "Action happening now uses Present Continuous: 'Felya is chasing...'."
-},
-{
-id: 222,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Share a cozy morning coffee habit",
-words: ["I", "always", "drink", "coffee", "in", "bed."],
-hint: "Put 'always' right before the main verb 'drink'.",
-explanation: "Adverbs of frequency ('always') go before the main verb in Present Simple."
-},
-{
-id: 223,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Talk about getting ready for braces",
-words: ["I", "am", "preparing", "my", "teeth", "for", "braces."],
-hint: "Ongoing process around now -> 'am' + verb-ing.",
-explanation: "Present Continuous ('am preparing') describes an ongoing process happening around now."
-},
-{
-id: 224,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Describe a strict evening beauty rule",
-words: ["She", "never", "skips", "her", "night", "skincare."],
-hint: "'Never' goes before the verb; remember -s for 'she'.",
-explanation: "In Present Simple with 'she', add -s to 'skip' ('never skips')."
-},
-{
-id: 225,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Say what you are watching right now",
-words: ["We", "are", "watching", "our", "favorite", "episode."],
-hint: "We + 'are' + verb-ing + object.",
-explanation: "Action in progress right now -> Present Continuous ('We are watching')."
-},
-{
-id: 226,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Talk about current apartment renovation",
-words: ["They", "are", "choosing", "new", "kitchen", "tiles."],
-hint: "Ongoing action -> 'are' + 'choosing'.",
-explanation: "Present Continuous ('are choosing') shows an action happening right now or these days."
-},
-{
-id: 227,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Ask about someone's morning routine",
-words: ["What", "time", "do", "you", "usually", "wake", "up?"],
-hint: "Question word + 'do' + subject + 'usually' + base verb.",
-explanation: "Present Simple questions about habits use 'do' + base verb ('wake up')."
-},
-{
-id: 228,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Describe an atmospheric evening ritual",
-words: ["I", "am", "lighting", "a", "vanilla", "candle", "now."],
-hint: "'I am' + verb-ing + 'a vanilla candle now.'",
-explanation: "'Now' signals Present Continuous ('I am lighting')."
-},
-{
-id: 229,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "State a fun fact about conspiracy fans",
-words: ["He", "reads", "strange", "theories", "every", "night."],
-hint: "'Every night' = habit. Don't forget -s for 'He'.",
-explanation: "Repeated action ('every night') -> Present Simple with -s ('He reads')."
-},
-{
-id: 230,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Comment on Felya's current mood",
-words: ["The", "cat", "is", "purring", "very", "loudly."],
-hint: "Subject + 'is' + verb-ing + adverb.",
-explanation: "Describing what the cat is doing right now -> Present Continuous ('is purring')."
-},
+    id: 221,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Describe what Felya is doing right now",
+    words: ["Felya", "is", "chasing", "a", "sunbeam", "now."],
+    hint: "Subject + 'is' + verb-ing + 'a sunbeam now.'",
+    explanation: "An action happening at this exact moment ('now') uses Present Continuous: 'Felya is chasing...'."
+  },
+  {
+    id: 222,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Share a cozy morning coffee habit",
+    words: ["I", "always", "drink", "coffee", "in", "bed."],
+    hint: "Subject ('I') + 'always' + verb ('drink') + 'coffee in bed.'",
+    explanation: "Frequency adverbs like 'always' go right before the main verb in Present Simple."
+  },
+  {
+    id: 223,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Talk about getting ready for braces",
+    words: ["I", "am", "preparing", "my", "teeth", "for", "braces."],
+    hint: "Start with 'I am preparing' + 'my teeth' + 'for braces.'",
+    explanation: "Present Continuous ('am preparing') describes an ongoing process happening around now."
+  },
+  {
+    id: 224,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Describe a strict evening beauty rule",
+    words: ["She", "never", "skips", "her", "night", "routine."],
+    hint: "'She' + 'never skips' + 'her night routine.'",
+    explanation: "In Present Simple with 'she', add -s to the verb ('never skips')."
+  },
+  {
+    id: 225,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Say what you are watching right now",
+    words: ["We", "are", "watching", "our", "favorite", "episode."],
+    hint: "'We are watching' + 'our favorite episode.'",
+    explanation: "An action in progress right now uses Present Continuous ('We are watching')."
+  },
+  {
+    id: 226,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Talk about current apartment renovation",
+    words: ["They", "are", "choosing", "tiles", "for", "the", "kitchen."],
+    hint: "'They are choosing' + 'tiles' + 'for the kitchen.'",
+    explanation: "Present Continuous ('are choosing') shows a temporary project happening around now."
+  },
+  {
+    id: 227,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Ask about someone's morning routine",
+    words: ["What", "time", "do", "you", "usually", "wake", "up?"],
+    hint: "'What time' + 'do you' + 'usually' + 'wake up?'",
+    explanation: "Present Simple questions about habits use 'do' + subject + 'usually' + base verb."
+  },
+  {
+    id: 228,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Describe an atmospheric evening ritual",
+    words: ["I", "am", "lighting", "a", "vanilla", "candle", "now."],
+    hint: "'I am lighting' + 'a vanilla candle' + 'now.'",
+    explanation: "'Now' signals Present Continuous ('I am lighting')."
+  },
+  {
+    id: 229,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "State a fun fact about conspiracy fans",
+    words: ["He", "reads", "strange", "theories", "every", "night."],
+    hint: "'He reads' + 'strange theories' + 'every night.'",
+    explanation: "Repeated habits ('every night') take Present Simple with -s for 'He' ('reads')."
+  },
+  {
+    id: 230,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Comment on Felya's current mood",
+    words: ["The", "cat", "is", "purring", "on", "my", "lap."],
+    hint: "'The cat is purring' + 'on my lap.'",
+    explanation: "Describing what the cat is doing right now -> Present Continuous ('is purring')."
+  },
+
 
 // ==========================================
   // LEVEL 2 EXPANSION: PRESENT SIMPLE VS CONTINUOUS (30 NEW QUESTIONS)
   // ==========================================
+
+
+
   {
     id: 231,
     level: 2,
@@ -1200,7 +1195,7 @@ explanation: "Describing what the cat is doing right now -> Present Continuous (
     type: "builder",
     context: "Describe what Harry is doing on the pitch",
     words: ["Harry", "is", "chasing", "the", "Snitch", "now."],
-    hint: "Subject + 'is' + verb-ing + object.",
+    hint: "'Harry is chasing' + 'the Snitch now.'",
     explanation: "Action happening right now uses Present Continuous: 'Harry is chasing...'."
   },
   {
@@ -1210,8 +1205,8 @@ explanation: "Describing what the cat is doing right now -> Present Continuous (
     type: "builder",
     context: "State a regular Hogwarts habit",
     words: ["Students", "wear", "robes", "to", "every", "class."],
-    hint: "Plural 'Students' + base verb 'wear'.",
-    explanation: "General rules/habits use Present Simple ('Students wear...')."
+    hint: "'Students wear' + 'robes' + 'to every class.'",
+    explanation: "General rules and habits use Present Simple ('Students wear...')."
   },
   {
     id: 253,
@@ -1220,7 +1215,7 @@ explanation: "Describing what the cat is doing right now -> Present Continuous (
     type: "builder",
     context: "Talk about an ongoing skincare step",
     words: ["I", "am", "washing", "my", "face", "now."],
-    hint: "I + 'am' + verb-ing + object.",
+    hint: "'I am washing' + 'my face now.'",
     explanation: "'Now' signals Present Continuous ('I am washing')."
   },
   {
@@ -1230,70 +1225,811 @@ explanation: "Describing what the cat is doing right now -> Present Continuous (
     type: "builder",
     context: "Share a daily beauty routine",
     words: ["She", "applies", "lip", "balm", "every", "hour."],
-hint: "'Every hour' = habit; remember -ies for 'she'.",
-explanation: "Repeated habits take Present Simple ('She applies')."
+    hint: "'She applies' + 'lip balm' + 'every hour.'",
+    explanation: "Repeated habits take Present Simple with -ies for 'She' ('applies')."
+  },
+  {
+    id: 255,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Describe what mystery fans are doing right now",
+    words: ["They", "are", "discussing", "a", "new", "theory."],
+    hint: "'They are discussing' + 'a new theory.'",
+    explanation: "Action in progress right now -> Present Continuous ('They are discussing')."
+  },
+  {
+    id: 256,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "State a general fact about conspiracy fans",
+    words: ["He", "loves", "reading", "old", "mystery", "books."],
+    hint: "'He loves' + 'reading' + 'old mystery books.'",
+    explanation: "Stative verbs of preference ('love') use Present Simple ('He loves')."
+  },
+  {
+    id: 257,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Describe a sewing task happening right now",
+    words: ["I", "am", "cutting", "the", "linen", "fabric."],
+    hint: "'I am cutting' + 'the linen fabric.'",
+    explanation: "Ongoing action right now -> Present Continuous ('I am cutting')."
+  },
+  {
+    id: 258,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Share a regular sewing habit",
+    words: ["She", "keeps", "her", "pins", "in", "a", "jar."],
+    hint: "'She keeps' + 'her pins' + 'in a jar.'",
+    explanation: "Regular habits take Present Simple with -s for 'She' ('keeps')."
+  },
+  {
+    id: 259,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "Ask what someone is sewing right now",
+    words: ["What", "are", "you", "making", "right", "now?"],
+    hint: "'What are you making' + 'right now?'",
+    explanation: "'Right now' requires Present Continuous ('What are you making')."
+  },
+  {
+    id: 260,
+    level: 2,
+    topic: "Present Simple vs Continuous",
+    type: "builder",
+    context: "State a truth about handmade clothes",
+    words: ["Handmade", "dresses", "always", "fit", "so", "well."],
+    hint: "'Handmade dresses' + 'always fit' + 'so well.'",
+    explanation: "General truths with plural subjects take Present Simple ('dresses always fit')."
+  },
+
+ // ==========================================
+  // LEVEL 3: PAST TENSES (60 QUESTIONS: 30 CHOICE + 15 BUILDER + 15 CHAT_REPLY)
+  // ==========================================
+  {
+    id: 301,
+    level: 3,
+    topic: "Past Simple vs Continuous",
+    type: "choice",
+    question: "I ___ Reels on my phone when my grandma suddenly called me.",
+    options: ["was watching", "watched", "had watched", "watch"],
+    answer: "was watching",
+    hint: "Long background action ('watching Reels') interrupted by a short sudden action ('called').",
+    explanation: "Use Past Continuous ('was watching') for an ongoing action in the past that was interrupted by a Past Simple action ('called')."
+  },
+  {
+    id: 302,
+    level: 3,
+    topic: "Past Perfect",
+    type: "choice",
+    question: "By the time Dean arrived at the diner at 9 PM, Sam ___ already ___ the last piece of pie.",
+    options: ["had / eaten", "has / eaten", "was / eating", "did / eat"],
+    answer: "had / eaten",
+    hint: "Two past events: Sam ate the pie FIRST, and Dean arrived LATER ('By the time Dean arrived').",
+    explanation: "Past Perfect ('had eaten') shows an action completed before another specific moment in the past ('arrived')."
+  },
+  {
+    id: 303,
+    level: 3,
+    topic: "Past Simple (Sequence)",
+    type: "choice",
+    question: "Yesterday evening, she came home, kicked off her shoes, and ___ straight onto the sofa.",
+    options: ["fell", "was falling", "had fallen", "had been falling"],
+    answer: "fell",
+    hint: "Three finished actions happening one after another in order: came -> kicked off -> fell.",
+    explanation: "A sequence of consecutive completed actions in the past always uses Past Simple for every verb ('came... kicked off... fell')."
+  },
+  {
+    id: 304,
+    level: 3,
+    topic: "Past Perfect Continuous",
+    type: "choice",
+    question: "Hermione was completely exhausted at midnight because she ___ in the library for five hours straight.",
+    options: ["had been studying", "studied", "was studying", "has been studying"],
+    answer: "had been studying",
+    hint: "Focus on the duration ('for five hours straight') leading up to a past state ('was exhausted at midnight').",
+    explanation: "Past Perfect Continuous ('had been studying') emphasizes how long an activity had been going on before a past moment."
+  },
+  {
+    id: 305,
+    level: 3,
+    topic: "Past Simple vs Continuous",
+    type: "choice",
+    question: "Harry dropped his heavy spellbook while he ___ quickly down the moving stairs.",
+    options: ["was running", "ran", "had run", "runs"],
+    answer: "was running",
+    hint: "Short action ('dropped') happened in the middle of a longer action after 'while'.",
+    explanation: "Here the short Past Simple action comes first ('dropped'), and 'while' introduces the longer background action in Past Continuous ('was running')."
+  },
+  {
+    id: 306,
+    level: 3,
+    topic: "Past Perfect",
+    type: "choice",
+    question: "At the supermarket checkout, I realized I couldn't pay because I ___ my wallet at home.",
+    options: ["had left", "left", "was leaving", "have left"],
+    answer: "had left",
+    hint: "Leaving the wallet happened BEFORE standing at the checkout and realizing it.",
+    explanation: "Use Past Perfect ('had left') for the earlier past event that caused a problem later in the past."
+  },
+  {
+    id: 307,
+    level: 3,
+    topic: "Past Simple",
+    type: "choice",
+    question: "Last Sunday, my grandma ___ me how to bake her famous cinnamon apple pie.",
+    options: ["taught", "teached", "was teaching", "had been teaching"],
+    answer: "taught",
+    hint: "Completed event at a finished past time ('Last Sunday'). Irregular verb: teach -> taught.",
+    explanation: "Finished past events with a clear time marker ('Last Sunday') use Past Simple ('taught')."
+  },
+  {
+    id: 308,
+    level: 3,
+    topic: "Past Continuous (Parallel)",
+    type: "choice",
+    question: "While I was making chamomile tea in the kitchen, Felya ___ a tiny shadow on the wall.",
+    options: ["was chasing", "chased", "had chased", "chases"],
+    answer: "was chasing",
+    hint: "Two parallel actions happening at the exact same time in the past ('While I was making...').",
+    explanation: "When two long actions happen simultaneously in the past, both use Past Continuous ('was making' and 'was chasing')."
+  },
+  {
+    id: 309,
+    level: 3,
+    topic: "Past Perfect Continuous",
+    type: "choice",
+    question: "When I finally closed TikTok at 2 AM, my eyes were red because I ___ videos for three hours.",
+    options: ["had been watching", "watched", "was watching", "watch"],
+    answer: "had been watching",
+    hint: "Continuous activity ('for three hours') right up to 2 AM that explains why my eyes were red.",
+    explanation: "Past Perfect Continuous ('had been watching') connects a prolonged past activity ('for three hours') to its visible past result."
+  },
+  {
+    id: 310,
+    level: 3,
+    topic: "Past Simple vs Perfect",
+    type: "choice",
+    question: "When Harry opened the mysterious envelope, he saw that someone ___ already ___ the wax seal.",
+    options: ["had / broken", "was / breaking", "has / broken", "did / break"],
+    answer: "had / broken",
+    hint: "First someone broke the seal; later Harry opened the envelope and saw it.",
+    explanation: "Past Perfect ('had broken') expresses an action that happened prior to another past action ('opened')."
+  },
+  {
+    id: 311,
+    level: 3,
+    topic: "Past Simple",
+    type: "choice",
+    question: "The grocery courier ___ the heavy bags right at my front door ten minutes ago.",
+    options: ["left", "was leaving", "had left", "leaves"],
+    answer: "left",
+    hint: "'Ten minutes ago' is a finished point in the past -> Past Simple.",
+    explanation: "Time expressions with 'ago' always require Past Simple ('left')."
+  },
+  {
+    id: 312,
+    level: 3,
+    topic: "Past Continuous (Parallel)",
+    type: "choice",
+    question: "It ___ heavily outside while we were lighting vanilla candles and listening to rain sounds.",
+    options: ["was raining", "rained", "had rained", "rains"],
+    answer: "was raining",
+    hint: "Parallel background atmosphere happening at the same time as lighting candles.",
+    explanation: "Simultaneous ongoing actions in the past both take Past Continuous ('was raining' / 'were lighting')."
+  },
+  {
+    id: 313,
+    level: 3,
+    topic: "Past Perfect",
+    type: "choice",
+    question: "Gandalf opened the secret Elvish door easily because he ___ the ancient runes years earlier.",
+    options: ["had studied", "was studying", "studied", "studies"],
+    answer: "had studied",
+    hint: "Studying the runes happened years BEFORE he stood at the door.",
+    explanation: "Past Perfect ('had studied') shows an earlier experience completed before a past moment."
+  },
+  {
+    id: 314,
+    level: 3,
+    topic: "Past Perfect Continuous",
+    type: "choice",
+    question: "How long ___ you ___ in the dentist's waiting room before the nurse finally called your name?",
+    options: ["had / been waiting", "were / waiting", "did / wait", "have / been waiting"],
+    answer: "had / been waiting",
+    hint: "Asking about the duration of waiting UP TO a specific past event ('called your name').",
+    explanation: "Questions about duration leading up to a past event use Past Perfect Continuous ('had you been waiting')."
+  },
+  {
+    id: 315,
+    level: 3,
+    topic: "Past Simple (Sequence)",
+    type: "choice",
+    question: "This morning she woke up, washed her face with cold water, and ___ her favorite vitamin serum.",
+    options: ["applied", "was applying", "had applied", "had been applying"],
+    answer: "applied",
+    hint: "Three consecutive morning steps in chronological order: woke up -> washed -> applied.",
+    explanation: "A chain of finished actions happening one after another uses Past Simple ('applied')."
+  },
+  {
+    id: 316,
+    level: 3,
+    topic: "Past Simple vs Continuous",
+    type: "choice",
+    question: "Ron ___ his wand carefully when he suddenly sneezed and set his feather on fire.",
+    options: ["was holding", "held", "had held", "holds"],
+    answer: "was holding",
+    hint: "Ongoing action ('holding the wand') interrupted by a sudden sneeze ('when he suddenly sneezed').",
+    explanation: "Past Continuous ('was holding') sets the scene for a sudden Past Simple interruption ('sneezed')."
+  },
+  {
+    id: 317,
+    level: 3,
+    topic: "Past Perfect",
+    type: "choice",
+    question: "Before we visited the countryside last summer, we ___ never ___ so many bright stars at night.",
+    options: ["had / seen", "were / seeing", "did / see", "have / seen"],
+    answer: "had / seen",
+    hint: "Life experience BEFORE a specific point in the past ('Before we visited... last summer').",
+    explanation: "Use Past Perfect ('had never seen') for experiences up to a specific past time."
+  },
+  {
+    id: 318,
+    level: 3,
+    topic: "Past Perfect Continuous",
+    type: "choice",
+    question: "Sam's boots were covered in mud when he reached the camp because he ___ through the forest since dawn.",
+    options: ["had been hiking", "hiked", "was hiking", "has hiked"],
+    answer: "had been hiking",
+    hint: "Continuous activity ('since dawn') before reaching the camp, explaining why his boots were muddy.",
+    explanation: "Past Perfect Continuous ('had been hiking') explains the cause of a past condition ('were covered in mud')."
+  },
+  {
+    id: 319,
+    level: 3,
+    topic: "Past Simple",
+    type: "choice",
+    question: "I ___ to add oat milk to my online grocery cart before I clicked 'Pay'!",
+    options: ["forgot", "was forgetting", "had been forgetting", "forgetted"],
+    answer: "forgot",
+    hint: "A single completed mistake at a specific moment in the past.",
+Use code with caution.
+explanation: "Single completed past actions use Past Simple ('forgot')."
 },
 {
-id: 255,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Describe what mystery fans are doing right now",
-words: ["They", "are", "discussing", "a", "new", "theory."],
-hint: "They + 'are' + verb-ing + object.",
-explanation: "Action in progress right now -> Present Continuous ('They are discussing')."
+id: 320,
+level: 3,
+topic: "Past Simple vs Continuous",
+type: "choice",
+question: "The lights in the whole house suddenly ___ out while we were watching a scary episode of Supernatural.",
+options: ["went", "were going", "had gone", "go"],
+answer: "went",
+hint: "Short sudden event ('lights went out') interrupting a longer action ('while we were watching').",
+explanation: "The interrupting sudden action uses Past Simple ('went out'), while the background action uses Past Continuous."
 },
 {
-id: 256,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "State a general fact about conspiracy fans",
-words: ["He", "loves", "reading", "old", "secret", "maps."],
-hint: "'Love' is a stative verb; add -s for 'He'.",
-explanation: "Stative verbs of preference ('love') use Present Simple ('He loves')."
+id: 321,
+level: 3,
+topic: "Past Perfect",
+type: "choice",
+question: "After the orthodontist ___ my braces carefully, she told me everything looked great.",
+options: ["had checked", "was checking", "checks", "has checked"],
+answer: "had checked",
+hint: "First she finished checking the braces; second she told me everything was great.",
+explanation: "Past Perfect ('had checked') clearly shows which of two past actions was completed first."
 },
 {
-id: 257,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Describe a sewing task happening right now",
-words: ["I", "am", "cutting", "the", "linen", "fabric."],
-hint: "I + 'am' + 'cutting' + object.",
-explanation: "Ongoing action right now -> Present Continuous ('I am cutting')."
+id: 322,
+level: 3,
+topic: "Past Perfect Continuous",
+type: "choice",
+question: "Bilbo was completely out of breath when he stopped because he ___ up the steep hill for forty minutes.",
+options: ["had been climbing", "climbed", "was climbing", "climbs"],
+answer: "had been climbing",
+hint: "Duration ('for forty minutes') leading up to a past result ('was out of breath when he stopped').",
+explanation: "Continuous effort with a duration before a past moment takes Past Perfect Continuous ('had been climbing')."
 },
 {
-id: 258,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Share a regular sewing habit",
-words: ["She", "keeps", "her", "pins", "in", "a", "jar."],
-hint: "Permanent habit -> Present Simple with -s for 'She'.",
-explanation: "Regular habits take Present Simple ('She keeps')."
+id: 323,
+level: 3,
+topic: "Past Simple",
+type: "choice",
+question: "Grandma ___ so happy yesterday when I brought her fresh strawberries from the market.",
+options: ["looked", "was looking", "had been looking", "look"],
+answer: "looked",
+hint: "Here 'look' describes her emotional state/appearance yesterday (a stative verb).",
+explanation: "Stative verbs describing appearance or feelings in the past use Past Simple ('looked')."
 },
 {
-id: 259,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "Ask what someone is sewing right now",
-words: ["What", "are", "you", "making", "right", "now?"],
-hint: "Question word + 'are' + 'you' + verb-ing.",
-explanation: "'Right now' requires Present Continuous ('What are you making')."
+id: 324,
+level: 3,
+topic: "Past Continuous (Parallel)",
+type: "choice",
+question: "At 7 PM yesterday, Dean was cleaning his boots while Sam ___ old legends on his laptop.",
+options: ["was reading", "read", "had read", "reads"],
+answer: "was reading",
+hint: "Two people doing two ongoing actions at the same exact time ('At 7 PM yesterday... while').",
+explanation: "Two simultaneous actions in progress at a past time both use Past Continuous ('was cleaning' and 'was reading')."
 },
 {
-id: 260,
-level: 2,
-topic: "Present Simple vs Continuous",
-type: "builder",
-context: "State a truth about handmade clothes",
-words: ["Handmade", "dresses", "always", "fit", "so", "well."],
-hint: "'Always' + plural 'dresses' -> base verb 'fit'.",
-explanation: "General truths with plural subjects take Present Simple ('dresses always fit')."
+id: 325,
+level: 3,
+topic: "Past Perfect",
+type: "choice",
+question: "When I opened the fridge this morning, I saw that someone ___ all my iced coffee!",
+options: ["had drunk", "drank", "was drinking", "had been drinking"],
+answer: "had drunk",
+hint: "The iced coffee was already completely gone BEFORE I opened the fridge.",
+explanation: "An action completed before another past moment ('when I opened') requires Past Perfect ('had drunk')."
+},
+{
+id: 326,
+level: 3,
+topic: "Past Simple (Sequence)",
+type: "choice",
+question: "Dobby appeared in the bedroom, jumped onto the bed, and ___ Harry about the danger.",
+options: ["warned", "was warning", "had warned", "had been warning"],
+answer: "warned",
+hint: "Three quick actions in a row: appeared -> jumped -> warned.",
+explanation: "Sequential completed actions in a story always use Past Simple ('appeared... jumped... warned')."
+},
+{
+id: 327,
+level: 3,
+topic: "Past Perfect Continuous",
+type: "choice",
+question: "When I walked into the house, the kitchen smelled amazing because grandma ___ cinnamon rolls all morning.",
+options: ["had been baking", "baked", "was baking", "bakes"],
+answer: "had been baking",
+hint: "Ongoing activity ('all morning') before I walked in, explaining why the kitchen smelled amazing.",
+explanation: "Past Perfect Continuous ('had been baking') connects a prolonged past activity to its result in the past."
+},
+{
+id: 328,
+level: 3,
+topic: "Past Simple vs Continuous",
+type: "choice",
+question: "I ___ a funny cat video to my sister when my phone battery suddenly died.",
+options: ["was sending", "sent", "had sent", "send"],
+answer: "was sending",
+hint: "The phone battery dying interrupted the action of sending.",
+explanation: "An interrupted past action in progress takes Past Continuous ('was sending')."
+},
+{
+id: 329,
+level: 3,
+topic: "Past Perfect",
+type: "choice",
+question: "Legolas spotted the riders first because he ___ up to the highest rock ten minutes earlier.",
+options: ["had climbed", "was climbing", "climbs", "has climbed"],
+answer: "had climbed",
+hint: "'Ten minutes earlier' shows climbing happened BEFORE spotting the riders.",
+explanation: "Past Perfect ('had climbed') marks the earlier action that happened before another past event."
+},
+{
+id: 330,
+level: 3,
+topic: "Past Simple",
+type: "choice",
+question: "Did you ___ the grocery delivery before you left for your evening walk?",
+options: ["receive", "received", "receiving", "had received"],
+answer: "receive",
+hint: "Look at 'Did' at the start of the question — what verb form always follows 'Did'?",
+explanation: "In Past Simple questions with 'Did', the main verb always stays in its base form ('receive')."
+},
+{
+    id: 331,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Describe what you were doing when the courier arrived",
+    words: ["I", "was", "watching", "Reels", "when", "he", "knocked."],
+    hint: "Long action first ('I was watching Reels') + 'when' + short interruption ('he knocked.').",
+    explanation: "Ongoing past action interrupted by a short event: Past Continuous + 'when' + Past Simple."
+  },
+  {
+    id: 332,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Explain why you were not hungry at 8 PM",
+    words: ["I", "had", "already", "eaten", "dinner", "at", "home."],
+    hint: "Put 'already' right between 'had' and 'eaten': 'I had already eaten...'",
+    explanation: "In Past Perfect, 'already' goes between 'had' and the past participle ('had already eaten')."
+  },
+  {
+    id: 333,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Tell about a cozy evening visit to your grandmother",
+    words: ["Grandma", "baked", "an", "apple", "pie", "for", "us."],
+    hint: "Subject ('Grandma') + Past Simple ('baked') + 'an apple pie' + 'for us.'",
+    explanation: "Completed action in the past uses Past Simple: 'Grandma baked an apple pie for us.'"
+  },
+  {
+    id: 334,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Explain why Hermione was exhausted at midnight",
+    words: ["She", "had", "been", "studying", "for", "five", "hours."],
+    hint: "Subject ('She') + 'had been studying' + duration ('for five hours.').",
+    explanation: "Duration leading up to a past moment takes Past Perfect Continuous ('had been studying for five hours')."
+  },
+  {
+    id: 335,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Describe three evening actions in a row",
+    words: ["I", "came", "home,", "made", "tea,", "and", "relaxed."],
+    hint: "Three consecutive Past Simple verbs in order: 'came home, made tea, and relaxed.'",
+    explanation: "A sequence of three finished actions in chronological order uses Past Simple for all verbs."
+  },
+  {
+    id: 336,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Describe two parallel actions happening at the same time",
+    words: ["Felya", "was", "sleeping", "while", "I", "was", "reading."],
+    hint: "First continuous action ('Felya was sleeping') + 'while' + second continuous action ('I was reading.').",
+    explanation: "Two simultaneous ongoing actions in the past both use Past Continuous connected by 'while'."
+  },
+  {
+    id: 337,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Talk about Sam and Dean arriving at an empty house",
+    words: ["The", "ghost", "had", "vanished", "before", "they", "arrived."],
+    hint: "Earlier action ('The ghost had vanished') + 'before' + later action ('they arrived.').",
+    explanation: "Use Past Perfect ('had vanished') for the action completed before another past action ('arrived')."
+  },
+  {
+    id: 338,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Mention an online grocery delivery",
+    words: ["She", "ordered", "oat", "milk", "and", "fresh", "berries."],
+    hint: "Subject + Past Simple ('ordered') + 'oat milk and fresh berries.'",
+    explanation: "Finished past event uses Past Simple: 'She ordered oat milk and fresh berries.'"
+  },
+  {
+    id: 339,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Explain why Frodo was completely exhausted at noon",
+    words: ["They", "had", "been", "walking", "since", "early", "morning."],
+    hint: "'They had been walking' + starting point ('since early morning.').",
+    explanation: "Past Perfect Continuous emphasizes an ongoing activity lasting up to a past moment."
+  },
+  {
+    id: 340,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Ask what someone was doing at a specific past hour",
+    words: ["What", "were", "you", "watching", "at", "ten", "o'clock?"],
+    hint: "'What were you watching' + 'at ten o'clock?'",
+    explanation: "Past Continuous question about an action in progress at a specific past time."
+  },
+  {
+    id: 341,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Put the short action first and the long action after 'while'",
+    words: ["I", "dropped", "my", "phone", "while", "walking", "home."],
+    hint: "Short Past Simple action ('I dropped my phone') + 'while walking home.'",
+    explanation: "Short interrupting action ('dropped') comes first, followed by 'while' + ongoing activity."
+  },
+  {
+    id: 342,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Describe getting indoors right before a storm",
+    words: ["We", "had", "just", "reached", "home", "before", "midnight."],
+    hint: "'We had just reached' + 'home before midnight.'",
+    explanation: "Past Perfect with 'just' shows an action completed shortly before a past deadline ('before midnight')."
+  },
+  {
+    id: 343,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Paint a cozy background scene in the living room",
+    words: ["Grandma", "was", "knitting", "a", "scarf", "by", "lamplight."],
+    hint: "'Grandma was knitting' + 'a scarf' + 'by lamplight.'",
+    explanation: "Past Continuous describes an ongoing cozy scene in the past."
+  },
+  {
+    id: 344,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Explain why your arms were sore when you got upstairs",
+    words: ["I", "had", "been", "carrying", "heavy", "grocery", "bags."],
+    hint: "'I had been carrying' + 'heavy grocery bags.'",
+    explanation: "Past Perfect Continuous explains the ongoing physical cause behind a past state."
+  },
+  {
+    id: 345,
+    level: 3,
+    topic: "Past Tenses (Word Order)",
+    type: "builder",
+    context: "Describe a thrilling Quidditch finale",
+    words: ["Harry", "caught", "the", "Snitch", "and", "won", "easily."],
+    hint: "Two sequential Past Simple verbs: 'Harry caught the Snitch and won easily.'",
+    explanation: "Sequential completed actions in the past use Past Simple ('caught... and won')."
+  },
+  {
+    id: 346,
+    level: 3,
+    topic: "Past Tenses (Chat)",
+    type: "chat_reply",
+    sender: "Dean",
+    senderIcon: "🍔",
+    question: "Hey! Sam and I called you at 8 PM sharp last night, why didn't you answer?",
+    options: [
+      "Sorry, I was feeding my cows in the shed at 8!",
+      "Sorry, I had fed my cows before you called at 8.",
+      "Sorry, I feeded my cows yesterday at 8 PM."
+    ],
+    answer: "Sorry, I was feeding my cows in the shed at 8!",
+    hint: "He asks what you were in the middle of doing at an exact clock time (8 PM).",
+    explanation: "An action in progress at a specific moment in the past (8 PM) requires Past Continuous ('was feeding')."
+  },
+  {
+    id: 347,
+    level: 3,
+    topic: "Past Tenses (Chat)",
+    type: "chat_reply",
+    sender: "Grandma",
+    senderIcon: "🧶",
+    question: "Sweetheart, did the courier give you the apples I sent? I hope you didn't miss him!",
+    options: [
+      "Don't worry! He arrived right after I got home.",
+      "Don't worry! He was arriving while I had got home.",
+      "Don't worry! He had been arriving tomorrow morning."
+    ],
+    answer: "Don't worry! He arrived right after I got home.",
+    hint: "Two completed actions happening one right after the other in the past.",
+    explanation: "Sequential completed actions in the past use Past Simple ('arrived' / 'got')."
+  },
+  {
+    id: 348,
+    level: 3,
+    topic: "Past Tenses (Chat)",
+    type: "chat_reply",
+    sender: "Hermione",
+    senderIcon: "📚",
+    question: "You looked completely exhausted in Potions class at 9 AM! Why were you so sleepy?",
+    options: [
+      "Because I had been reading spellbooks until 4 AM!",
+      "Because I read spellbooks at 4 AM tomorrow!",
+      "Because I was read spellbooks all night long!"
+    ],
+    answer: "Because I had been reading spellbooks until 4 AM!",
+    hint: "Explain the long activity BEFORE 9 AM class that caused your exhaustion.",
+    explanation: "Past Perfect Continuous ('had been reading') explains the duration leading up to a past state ('looked exhausted')."
+  },
+  {
+    id: 349,
+    level: 3,
+    topic: "Past Tenses (Chat)",
+    type: "chat_reply",
+    sender: "Sam",
+    senderIcon: "💻",
+    question: "Oh no, I heard your laptop suddenly crashed at noon! Did you lose all our research notes?",
+    options: [
+      "Luckily, I had already saved everything to the cloud!",
+      "Luckily, I was already saving everything after it crashed!",
+      "Luckily, I already save everything yesterday!"
+    ],
+    answer: "Luckily, I had already saved everything to the cloud!",
+    hint: "Saving the notes happened BEFORE the laptop crashed at noon.",
+    explanation: "Use Past Perfect ('had already saved') for an action completed prior to another past event ('crashed')."
+  },
+  {
+    id: 350,
+    level: 3,
+    topic: "Past Tenses (Chat)",
+    type: "chat_reply",
+    sender: "Luna",
+    senderIcon: "🌙",
+    question: "I saw you walking slowly near the edge of the forest yesterday! What were you looking for?",
+    options: [
+      "I was searching for rare herbs for my garden.",
+      "I had searched for rare herbs after I saw you.",
+      "I search for rare herbs yesterday afternoon."
+    ],
+    answer: "I was searching for rare herbs for my garden.",
+    hint: "Match her Past Continuous question ('What were you looking for?') with an action in progress.",
+    explanation: "Questions in Past Continuous about an activity in progress are answered with Past Continuous ('was searching')."
+  },
+  {
+    id: 351,
+Use code with caution.
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Bestie",
+senderIcon: "📱",
+question: "OMG did you see that hilarious cat Reel I sent you ten minutes ago?",
+options: [
+"Yes! I was literally watching it when your text popped up!",
+"Yes! I had watched it before you will text me!",
+"Yes! I watch it ten minutes ago!"
+],
+answer: "Yes! I was literally watching it when your text popped up!",
+hint: "Watching the Reel was in progress at the exact moment the text arrived.",
+explanation: "An ongoing past action interrupted by a sudden text -> Past Continuous ('was watching')."
+},
+{
+id: 352,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Dentist Clinic",
+senderIcon: "🦷",
+question: "Hello! We're checking in after yesterday's appointment. How did everything go with your braces?",
+options: [
+"Everything went smoothly, and my teeth felt great!",
+"Everything was going smoothly before I had gone.",
+"Everything had been going smoothly next week."
+],
+answer: "Everything went smoothly, and my teeth felt great!",
+hint: "Summarize a completed visit from yesterday using Past Simple.",
+explanation: "Completed events and states at a finished past time ('yesterday') use Past Simple ('went' / 'felt')."
+},
+{
+id: 353,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Samwise",
+senderIcon: "🥔",
+question: "Why was the cooking pot completely empty when Pippin came back to camp for dinner?",
+options: [
+"Because Merry had already eaten two whole bowls!",
+"Because Merry was eating two bowls tomorrow!",
+"Because Merry eats two bowls before Pippin came!"
+],
+answer: "Because Merry had already eaten two whole bowls!",
+hint: "Merry finished eating BEFORE Pippin came back to camp.",
+explanation: "An action completed before another past moment ('when Pippin came back') requires Past Perfect ('had already eaten')."
+},
+{
+id: 354,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Grocery Support",
+senderIcon: "🛒",
+question: "We see your order #402 arrived very late at 7 PM. Were you still waiting at the door then?",
+options: [
+"Yes! By 7 PM I had been waiting for over an hour!",
+"Yes! I waited for over an hour right now!",
+"Yes! I had waited since tomorrow morning!"
+],
+answer: "Yes! By 7 PM I had been waiting for over an hour!",
+hint: "Emphasize how long the waiting had lasted UP TO 7 PM.",
+explanation: "Duration leading up to a specific point in the past ('By 7 PM') takes Past Perfect Continuous ('had been waiting')."
+},
+{
+id: 355,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Harry",
+senderIcon: "⚡",
+question: "Did you hear that strange loud bang outside the shed around midnight?",
+options: [
+"No, I was sleeping deeply when it happened.",
+"No, I had slept deeply after it happened.",
+"No, I sleep deeply last night."
+],
+answer: "No, I was sleeping deeply when it happened.",
+hint: "Sleeping was an ongoing background state when the loud noise occurred.",
+explanation: "A background state in progress when a sudden event happened -> Past Continuous ('was sleeping')."
+},
+{
+id: 356,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Grandma",
+senderIcon: "🥧",
+question: "You went to the grocery store for cinnamon — why did you come back empty-handed?",
+options: [
+"At the store I realized I had left my wallet at home!",
+"At the store I was realizing I leave my wallet at home!",
+"At the store I had realized I was leaving my wallet tomorrow!"
+],
+answer: "At the store I realized I had left my wallet at home!",
+hint: "Forgetting the wallet happened BEFORE arriving at the store and realizing it.",
+explanation: "Use Past Simple ('realized') for the moment of realization and Past Perfect ('had left') for the earlier mistake."
+},
+{
+id: 357,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Castiel",
+senderIcon: "🧥",
+question: "Why were your boots completely soaked when you walked into the bunker?",
+options: [
+"Because I had been walking in the rain for an hour.",
+"Because I walked in the rain after I entered the bunker.",
+"Because I was walk in the rain for two hours."
+],
+answer: "Because I had been walking in the rain for an hour.",
+hint: "Explain the continuous activity BEFORE entering the bunker that caused wet boots.",
+explanation: "Past Perfect Continuous ('had been walking') explains the duration behind a past physical result."
+},
+{
+id: 358,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Ginny",
+senderIcon: "🧹",
+question: "What did you do right after you finished watering all your crops today?",
+options: [
+"I made a hot latte, lit a candle, and relaxed.",
+"I was making a hot latte before I finished.",
+"I had been making a hot latte tomorrow morning."
+],
+answer: "I made a hot latte, lit a candle, and relaxed.",
+hint: "Three quick finished actions in a row after finishing chores.",
+explanation: "Sequential completed actions in the past take Past Simple ('made... lit... and relaxed')."
+},
+{
+id: 359,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Gandalf",
+senderIcon: "🧙‍♂️",
+question: "Your cloak was covered in snow when you reached the inn! Was the road rough?",
+options: [
+"Yes, because it had been snowing heavily all night.",
+"Yes, because it snows heavily all night yesterday.",
+"Yes, because it was snow heavily all night."
+],
+answer: "Yes, because it had been snowing heavily all night.",
+hint: "Continuous weather condition ('all night') leading up to your arrival at the inn.",
+explanation: "Past Perfect Continuous ('had been snowing') describes an ongoing condition before a past arrival."
+},
+{
+id: 360,
+level: 3,
+topic: "Past Tenses (Chat)",
+type: "chat_reply",
+sender: "Ron",
+senderIcon: "♟️",
+question: "Why didn't you join our Wizard's Chess tournament yesterday afternoon?",
+options: [
+"I had a dentist appointment at 4 PM yesterday!",
+"I was having a dentist appointment after 4 PM!",
+"I had been having a dentist appointment tomorrow!"
+],
+answer: "I had a dentist appointment at 4 PM yesterday!",
+hint: "A scheduled single event at a finished past time ('yesterday afternoon').",
+explanation: "A single completed event at a specific past time uses Past Simple ('had')."
 }
-];
+]
 
 
 
@@ -1464,32 +2200,84 @@ window.LETTER_THANKS = [
   "You're a lifesaver!"
 ];
 
+
 // ==========================================
-// DAILY QUESTS DATABASE (12 FARM + 8 COOP)
+// DAILY QUESTS DATABASE (TIERED 1/2/3 + CATEGORIES)
 // ==========================================
 
 window.DAILY_QUESTS_DB = [
-  // --- FARM QUESTS (zone: 1) ---
-  { id: "dq_1", zone: 1, type: "water", target: 5, text: "Water 5 crops in your garden", rewardType: "coins", rewardQty: 12 },
-  { id: "dq_2", zone: 1, type: "water", target: 8, text: "Water 8 crops in your garden", rewardType: "coins", rewardQty: 18 },
-  { id: "dq_3", zone: 1, type: "harvest", target: 4, text: "Harvest 4 ripe crops", rewardType: "coins", rewardQty: 14 },
-  { id: "dq_4", zone: 1, type: "harvest", target: 6, text: "Harvest 6 ripe crops", rewardType: "seed_carrot", rewardQty: 2 },
-  { id: "dq_5", zone: 1, type: "plant", target: 5, text: "Plant 5 seeds in your beds", rewardType: "seed_radish", rewardQty: 3 },
-  { id: "dq_6", zone: 1, type: "order", target: 2, text: "Complete 2 Neighbor Orders", rewardType: "coins", rewardQty: 15 },
-  { id: "dq_7", zone: 1, type: "order", target: 3, text: "Complete 3 Neighbor Orders", rewardType: "coins", rewardQty: 22 },
-  { id: "dq_8", zone: 1, type: "streak_ans", target: 5, text: "Answer 5 questions in a row without mistakes", rewardType: "coins", rewardQty: 20 },
-  { id: "dq_9", zone: 1, type: "correct", target: 8, text: "Give 8 correct grammar answers", rewardType: "coins", rewardQty: 15 },
-  { id: "dq_10", zone: 1, type: "correct", target: 12, text: "Give 12 correct grammar answers", rewardType: "seed_carrot", rewardQty: 2 },
-  { id: "dq_11", zone: 1, type: "golden_rain", target: 1, text: "Trigger Golden Rain 1 time", rewardType: "coins", rewardQty: 18 },
-  { id: "dq_12", zone: 1, type: "buy_seed", target: 3, text: "Buy 3 seed packets in the Shop", rewardType: "coins", rewardQty: 10 },
+  // --- 1. BUY SEEDS (zone: 1) ---
+  { id: "dq_buy_1", zone: 1, category: "buy_seed", tier: 1, type: "buy_seed", target: 3, text: "Buy 3 seed packets in the Shop", rewardType: "coins", rewardQty: 10 },
+  { id: "dq_buy_2", zone: 1, category: "buy_seed", tier: 2, type: "buy_seed", target: 5, text: "Buy 5 seed packets in the Shop", rewardType: "coins", rewardQty: 20 },
 
-  // --- COOP QUESTS (zone: 2, added to pool once Warm Coop is unlocked) ---
-  { id: "dq_13", zone: 2, type: "feed_hen", target: 2, text: "Feed your hens 2 times in Warm Coop", rewardType: "coins", rewardQty: 16 },
-  { id: "dq_14", zone: 2, type: "feed_hen", target: 4, text: "Feed your hens 4 times in Warm Coop", rewardType: "seed_wheat", rewardQty: 2 },
-  { id: "dq_15", zone: 2, type: "collect_egg", target: 2, text: "Collect 2 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 20 },
-  { id: "dq_16", zone: 2, type: "collect_egg", target: 3, text: "Collect 3 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 28 },
-  { id: "dq_17", zone: 2, type: "coop_correct", target: 6, text: "Answer 6 questions in Warm Coop", rewardType: "coins", rewardQty: 16 },
-  { id: "dq_18", zone: 2, type: "coop_correct", target: 10, text: "Answer 10 questions in Warm Coop", rewardType: "seed_wheat", rewardQty: 2 },
-  { id: "dq_19", zone: 2, type: "harvest_wheat", target: 3, text: "Harvest 3 Golden Wheat crops", rewardType: "coins", rewardQty: 18 },
-  { id: "dq_20", zone: 2, type: "order", target: 4, text: "Complete 4 Neighbor Orders", rewardType: "coins", rewardQty: 25 }
+  // --- 2. PLANT & WATER (zone: 1, rewardType: 'coins_or_seeds' = coins OR seed equivalent) ---
+  { id: "dq_plant_1", zone: 1, category: "plant", tier: 1, type: "plant", target: 5, text: "Plant 5 seeds in your beds", rewardType: "coins_or_seeds", rewardQty: 10 },
+  { id: "dq_plant_2", zone: 1, category: "plant", tier: 2, type: "plant", target: 10, text: "Plant 10 seeds in your beds", rewardType: "coins_or_seeds", rewardQty: 20 },
+  { id: "dq_plant_3", zone: 1, category: "plant", tier: 3, type: "plant", target: 15, text: "Plant 15 seeds in your beds", rewardType: "coins_or_seeds", rewardQty: 30 },
+
+  { id: "dq_water_1", zone: 1, category: "water", tier: 1, type: "water", target: 5, text: "Water 5 crops in your garden", rewardType: "coins_or_seeds", rewardQty: 10 },
+  { id: "dq_water_2", zone: 1, category: "water", tier: 2, type: "water", target: 10, text: "Water 10 crops in your garden", rewardType: "coins_or_seeds", rewardQty: 20 },
+  { id: "dq_water_3", zone: 1, category: "water", tier: 3, type: "water", target: 15, text: "Water 15 crops in your garden", rewardType: "coins_or_seeds", rewardQty: 30 },
+
+  // --- SPECIAL PUMPKIN QUEST (zone: 3) ---
+  { id: "dq_pumpkin_sp", zone: 3, category: "special_pumpkin", tier: 2, type: "harvest_pumpkin", target: 1, text: "Grow and harvest 1 Mystic Pumpkin", rewardType: "coins", rewardQty: 30 },
+
+  // --- 3. HARVEST SPECIFIC CROPS ---
+  // Pepper (radish)
+  { id: "dq_harv_rad_1", zone: 1, category: "harvest_crop", tier: 1, type: "harvest_radish", target: 3, text: "Harvest 3 ripe Peppers", rewardType: "coins", rewardQty: 10 },
+  { id: "dq_harv_rad_2", zone: 1, category: "harvest_crop", tier: 2, type: "harvest_radish", target: 5, text: "Harvest 5 ripe Peppers", rewardType: "coins", rewardQty: 18 },
+  { id: "dq_harv_rad_3", zone: 1, category: "harvest_crop", tier: 3, type: "harvest_radish", target: 7, text: "Harvest 7 ripe Peppers", rewardType: "coins", rewardQty: 26 },
+  // Carrot
+  { id: "dq_harv_car_1", zone: 1, category: "harvest_crop", tier: 1, type: "harvest_carrot", target: 3, text: "Harvest 3 ripe Carrots", rewardType: "coins", rewardQty: 14 },
+  { id: "dq_harv_car_2", zone: 1, category: "harvest_crop", tier: 2, type: "harvest_carrot", target: 5, text: "Harvest 5 ripe Carrots", rewardType: "coins", rewardQty: 24 },
+  { id: "dq_harv_car_3", zone: 1, category: "harvest_crop", tier: 3, type: "harvest_carrot", target: 7, text: "Harvest 7 ripe Carrots", rewardType: "coins", rewardQty: 35 },
+  // Golden Wheat (zone: 2)
+  { id: "dq_harv_whe_1", zone: 2, category: "harvest_crop", tier: 1, type: "harvest_wheat", target: 3, text: "Harvest 3 Golden Wheat crops", rewardType: "coins", rewardQty: 18 },
+  { id: "dq_harv_whe_2", zone: 2, category: "harvest_crop", tier: 2, type: "harvest_wheat", target: 5, text: "Harvest 5 Golden Wheat crops", rewardType: "coins", rewardQty: 30 },
+  { id: "dq_harv_whe_3", zone: 2, category: "harvest_crop", tier: 3, type: "harvest_wheat", target: 7, text: "Harvest 7 Golden Wheat crops", rewardType: "coins", rewardQty: 45 },
+  // Sweet Clover (zone: 3)
+  { id: "dq_harv_clo_1", zone: 3, category: "harvest_crop", tier: 1, type: "harvest_clover", target: 3, text: "Harvest 3 Sweet Clovers", rewardType: "coins", rewardQty: 22 },
+  { id: "dq_harv_clo_2", zone: 3, category: "harvest_crop", tier: 2, type: "harvest_clover", target: 5, text: "Harvest 5 Sweet Clovers", rewardType: "coins", rewardQty: 36 },
+  { id: "dq_harv_clo_3", zone: 3, category: "harvest_crop", tier: 3, type: "harvest_clover", target: 7, text: "Harvest 7 Sweet Clovers", rewardType: "coins", rewardQty: 52 },
+  // Mystic Pumpkin (zone: 3)
+  { id: "dq_harv_pum_1", zone: 3, category: "harvest_crop", tier: 1, type: "harvest_pumpkin", target: 3, text: "Harvest 3 Mystic Pumpkins", rewardType: "coins", rewardQty: 28 },
+  { id: "dq_harv_pum_2", zone: 3, category: "harvest_crop", tier: 2, type: "harvest_pumpkin", target: 5, text: "Harvest 5 Mystic Pumpkins", rewardType: "coins", rewardQty: 45 },
+  { id: "dq_harv_pum_3", zone: 3, category: "harvest_crop", tier: 3, type: "harvest_pumpkin", target: 7, text: "Harvest 7 Mystic Pumpkins", rewardType: "coins", rewardQty: 65 },
+
+  // --- 4. NEIGHBOR ORDERS (zone: 1) ---
+  { id: "dq_ord_1", zone: 1, category: "order", tier: 1, type: "order", target: 1, text: "Complete 1 Neighbor Order", rewardType: "coins", rewardQty: 10 },
+  { id: "dq_ord_2", zone: 1, category: "order", tier: 2, type: "order", target: 3, text: "Complete 3 Neighbor Orders", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_ord_3", zone: 1, category: "order", tier: 3, type: "order", target: 5, text: "Complete 5 Neighbor Orders", rewardType: "coins", rewardQty: 40 },
+
+  // --- 5. GRAMMAR & COMBO (zone: 1, works on any tab) ---
+  { id: "dq_str_1", zone: 1, category: "streak_ans", tier: 1, type: "streak_ans", target: 5, text: "Answer 5 questions in a row without mistakes", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_str_2", zone: 1, category: "streak_ans", tier: 2, type: "streak_ans", target: 8, text: "Answer 8 questions in a row without mistakes", rewardType: "coins", rewardQty: 40 },
+  { id: "dq_str_3", zone: 1, category: "streak_ans", tier: 3, type: "streak_ans", target: 10, text: "Answer 10 questions in a row without mistakes", rewardType: "coins", rewardQty: 60 },
+
+  { id: "dq_rain_1", zone: 1, category: "golden_rain", tier: 1, type: "golden_rain", target: 1, text: "Trigger Golden Rain 1 time", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_rain_2", zone: 1, category: "golden_rain", tier: 2, type: "golden_rain", target: 2, text: "Trigger Golden Rain 2 times", rewardType: "coins", rewardQty: 35 },
+  { id: "dq_rain_3", zone: 1, category: "golden_rain", tier: 3, type: "golden_rain", target: 3, text: "Trigger Golden Rain 3 times", rewardType: "coins", rewardQty: 50 },
+
+  { id: "dq_cor_1", zone: 1, category: "correct", tier: 1, type: "correct", target: 5, text: "Give 5 correct grammar answers", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_cor_2", zone: 1, category: "correct", tier: 2, type: "correct", target: 10, text: "Give 10 correct grammar answers", rewardType: "coins", rewardQty: 30 },
+  { id: "dq_cor_3", zone: 1, category: "correct", tier: 3, type: "correct", target: 15, text: "Give 15 correct grammar answers", rewardType: "coins", rewardQty: 40 },
+
+  // --- 6. ANIMALS & PRODUCE ---
+  // Hens (zone: 2)
+  { id: "dq_fhen_1", zone: 2, category: "feed_animal", tier: 1, type: "feed_hen", target: 2, text: "Feed your hens 2 times in Warm Coop", rewardType: "coins", rewardQty: 10 },
+  { id: "dq_fhen_2", zone: 2, category: "feed_animal", tier: 2, type: "feed_hen", target: 4, text: "Feed your hens 4 times in Warm Coop", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_fhen_3", zone: 2, category: "feed_animal", tier: 3, type: "feed_hen", target: 6, text: "Feed your hens 6 times in Warm Coop", rewardType: "coins", rewardQty: 30 },
+
+  { id: "dq_egg_1", zone: 2, category: "collect_produce", tier: 1, type: "collect_egg", target: 1, text: "Collect 1 fresh Egg in Warm Coop", rewardType: "coins", rewardQty: 15 },
+  { id: "dq_egg_2", zone: 2, category: "collect_produce", tier: 2, type: "collect_egg", target: 3, text: "Collect 3 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 30 },
+  { id: "dq_egg_3", zone: 2, category: "collect_produce", tier: 3, type: "collect_egg", target: 5, text: "Collect 5 fresh Eggs in Warm Coop", rewardType: "coins", rewardQty: 50 },
+
+  // Cows (zone: 3)
+  { id: "dq_fcow_1", zone: 3, category: "feed_animal", tier: 1, type: "feed_cow", target: 2, text: "Care for your Cozy Cows 2 times", rewardType: "coins", rewardQty: 15 },
+  { id: "dq_fcow_2", zone: 3, category: "feed_animal", tier: 2, type: "feed_cow", target: 4, text: "Care for your Cozy Cows 4 times", rewardType: "coins", rewardQty: 30 },
+  { id: "dq_fcow_3", zone: 3, category: "feed_animal", tier: 3, type: "feed_cow", target: 6, text: "Care for your Cozy Cows 6 times", rewardType: "coins", rewardQty: 45 },
+
+  { id: "dq_milk_1", zone: 3, category: "collect_produce", tier: 1, type: "collect_milk", target: 1, text: "Collect 1 fresh Milk jug in Cozy Shed", rewardType: "coins", rewardQty: 20 },
+  { id: "dq_milk_2", zone: 3, category: "collect_produce", tier: 2, type: "collect_milk", target: 3, text: "Collect 3 fresh Milk jugs in Cozy Shed", rewardType: "coins", rewardQty: 35 },
+  { id: "dq_milk_3", zone: 3, category: "collect_produce", tier: 3, type: "collect_milk", target: 5, text: "Collect 5 fresh Milk jugs in Cozy Shed", rewardType: "coins", rewardQty: 55 }
 ];

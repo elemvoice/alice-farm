@@ -137,13 +137,15 @@
           <div id="flower-slot-6" class="flower-slot" data-flower="6"></div>
           <div id="flower-slot-7" class="flower-slot" data-flower="7"></div>
         </div>
-
-        <div id="letter-event" class="event-overlay letter-overlay hidden" aria-label="Urgent Neighbor Letter">✉️❗</div>
       </div>
 
       <div id="poltergeist-event" class="event-overlay hidden">👻</div>
       <div id="crow-event" class="event-overlay hidden">🐦‍⬛</div>
       <div id="clover-event" class="event-overlay hidden">🍀</div>
+<div id="letter-event" class="event-overlay letter-overlay hidden" aria-label="Urgent Neighbor Letter">
+        <span class="letter-envelope-icon">✉️</span>
+        <span class="letter-excl-badge">!</span>
+      </div>
 
       <button id="btn-daily-quests" class="tactile-btn quests-btn" aria-label="Daily Quests">
         <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
@@ -183,40 +185,35 @@
 
       <div id="coop-content" class="coop-content hidden">
         <div id="coop-sunbeams" class="coop-prestige hidden" aria-hidden="true"></div>
-        <div id="coop-straw-piles" class="coop-prestige hidden" aria-hidden="true">
-          <span class="coop-extra-straw s1">🌾</span>
-          <span class="coop-extra-straw s2">🌼</span>
-          <span class="coop-extra-straw s3">🌾</span>
-        </div>
-        <div id="coop-fairylights" class="coop-prestige hidden" aria-hidden="true"></div>
-        <div id="coop-wall-plaque" class="coop-prestige hidden" aria-hidden="true">🪶</div>
-        <div id="coop-garland" class="coop-prestige hidden" aria-hidden="true">🌸🌸🌸</div>
-        <div id="coop-rug" class="coop-rug hidden" aria-hidden="true"></div>
-        <div id="coop-gold-sparkles" class="coop-prestige hidden" aria-hidden="true">
-          <span class="gold-sparkle gs-1">✨</span>
-          <span class="gold-sparkle gs-2">🌟</span>
-          <span class="gold-sparkle gs-3">✨</span>
+
+<div id="coop-grain-buckets" class="coop-prestige-layer hidden" aria-hidden="true">
+          <svg class="coop-bucket-top" viewBox="0 0 46 48" width="42" height="44">
+            <path d="M12 16 Q23 4 34 16" fill="none" stroke="#5d4037" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="23" cy="17" rx="13" ry="5" fill="#ffd54f" stroke="#c88a1e" stroke-width="1.5"/>
+            <path d="M10 17 L14 42 Q23 45 32 42 L36 17 Z" fill="#90a4ae" stroke="#455a64" stroke-width="2"/>
+            <line x1="12" y1="26" x2="34" y2="26" stroke="#546e7a" stroke-width="1.5"/>
+          </svg>
+          <svg class="coop-bucket-bottom" viewBox="0 0 46 48" width="42" height="44">
+            <path d="M12 16 Q23 4 34 16" fill="none" stroke="#5d4037" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="23" cy="17" rx="13" ry="5" fill="#ffd54f" stroke="#c88a1e" stroke-width="1.5"/>
+            <path d="M10 17 L14 42 Q23 45 32 42 L36 17 Z" fill="#90a4ae" stroke="#455a64" stroke-width="2"/>
+            <line x1="12" y1="26" x2="34" y2="26" stroke="#546e7a" stroke-width="1.5"/>
+          </svg>
         </div>
 
         <div class="coop-wall">
           <div class="coop-window"></div>
-          <div class="coop-window"></div>
-          <div class="coop-window"></div>
-          <div class="coop-trough">
-            <div class="coop-hay"></div>
-            <div class="coop-hay"></div>
-            <div class="coop-hay"></div>
-            <div class="coop-hay"></div>
-            <div class="coop-hay"></div>
+          <div id="coop-loft-sign" class="coop-loft-sign hidden">
+            <svg viewBox="0 0 28 32" width="20" height="24" aria-hidden="true">
+              <ellipse cx="14" cy="17" rx="9" ry="12" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/>
+              <ellipse cx="11" cy="13" rx="2.5" ry="4.5" fill="#fff9c4" opacity="0.85"/>
+            </svg>
+            <span>🐔 WARM COOP</span>
           </div>
+          <div class="coop-window"></div>
         </div>
 
         <div class="coop-floor">
-          <div class="coop-straw straw-1">🌾</div>
-          <div class="coop-straw straw-2">🌾</div>
-          <div class="coop-straw straw-3">🌾</div>
-          <div class="coop-straw straw-4">🌾</div>
-
           <div class="coop-hen-grid">
             <div id="hen-slot-0" class="hen-slot" data-hen="0"></div>
             <div id="hen-slot-1" class="hen-slot" data-hen="1"></div>
@@ -230,30 +227,107 @@
       </div>
     </section>
 
-    <section id="zone-3" class="zone">
-      <div class="shed-teaser">
-        <div class="shed-icon">🏚️</div>
-        <h2 class="shed-title">Cozy Shed</h2>
-        <p class="shed-text">🔨 Coming Soon!<br>New animals, crafts & grammar adventures are on the way in the next update!</p>
+            <section id="zone-3" class="zone">
+      <div id="shed-gate" class="coop-gate-overlay">
+        <div class="coop-gate-preview shed-gate-preview" aria-hidden="true">
+          <div class="shed-wall">
+            <div class="shed-window"></div>
+            <div class="shed-window"></div>
+          </div>
+          <div class="shed-floor"></div>
+        </div>
+        <div class="coop-gate-content">
+          <div class="coop-gate-icon">🔒</div>
+          <h2 class="coop-gate-title">Cozy Shed</h2>
+          <p class="coop-gate-requirement">Repair the barn doors to open Cozy Shed!<br>Requires <strong>80</strong> Coop Mastery points + <span class="coin-icon"></span> <strong>350</strong></p>
+          <div id="shed-progress-track">
+            <div id="shed-progress-fill" style="width: 0%;"></div>
+          </div>
+          <button id="btn-unlock-shed" class="tactile-btn primary">Unlock Cozy Shed</button>
+        </div>
+      </div>
+
+           <div id="shed-content" class="shed-content hidden">
+        <div id="shed-sunbeams" class="coop-prestige hidden" aria-hidden="true"></div>
+
+        <div id="shed-haystacks" class="shed-prestige-layer hidden" aria-hidden="true">
+          <svg class="shed-haystack-left" viewBox="0 0 90 60" width="76" height="50">
+            <ellipse cx="45" cy="52" rx="40" ry="7" fill="rgba(62,39,35,0.25)"/>
+            <path d="M8 50 Q15 14 45 12 Q75 14 82 50 Z" fill="#f6c85f" stroke="#c88a1e" stroke-width="2"/>
+            <path d="M16 48 Q26 20 45 18 Q64 20 74 48" fill="none" stroke="#ffe082" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="26" y="34" width="38" height="4" rx="2" fill="#b86b28"/>
+          </svg>
+          <svg class="shed-haystack-right" viewBox="0 0 90 60" width="76" height="50">
+            <ellipse cx="45" cy="52" rx="40" ry="7" fill="rgba(62,39,35,0.25)"/>
+            <path d="M8 50 Q15 14 45 12 Q75 14 82 50 Z" fill="#f6c85f" stroke="#c88a1e" stroke-width="2"/>
+            <path d="M16 48 Q26 20 45 18 Q64 20 74 48" fill="none" stroke="#ffe082" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="26" y="34" width="38" height="4" rx="2" fill="#b86b28"/>
+          </svg>
+        </div>
+
+        <div id="shed-milk-cans" class="shed-prestige-layer hidden" aria-hidden="true">
+          <svg class="shed-cans-svg" viewBox="0 0 70 65" width="58" height="54">
+            <rect x="8" y="24" width="22" height="34" rx="4" fill="#cfd8dc" stroke="#607d8b" stroke-width="2"/>
+            <rect x="11" y="18" width="16" height="6" rx="2" fill="#eceff1" stroke="#607d8b" stroke-width="1.8"/>
+            <rect x="9" y="14" width="20" height="4" rx="2" fill="#90a4ae" stroke="#546e7a" stroke-width="1.5"/>
+            <rect x="36" y="30" width="20" height="28" rx="4" fill="#b0bec5" stroke="#546e7a" stroke-width="2"/>
+            <rect x="39" y="25" width="14" height="5" rx="2" fill="#eceff1" stroke="#546e7a" stroke-width="1.8"/>
+            <rect x="37" y="21" width="18" height="4" rx="2" fill="#78909c" stroke="#455a64" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="shed-wall">
+          <div class="shed-window"></div>
+          <div id="shed-loft-sign" class="shed-loft-sign hidden">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+              <path d="M9 6 H23 V14 C23 18.5 19.5 21 16 21 C12.5 21 9 18.5 9 14 Z" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/>
+              <path d="M9 9 H5 C5 13 7 15 9 15" fill="none" stroke="#f57f17" stroke-width="2"/>
+              <path d="M23 9 H27 C27 13 25 15 23 15" fill="none" stroke="#f57f17" stroke-width="2"/>
+              <rect x="14" y="21" width="4" height="5" fill="#f57f17"/>
+              <rect x="10" y="26" width="12" height="3" rx="1" fill="#8d6e63"/>
+            </svg>
+            <span>🐮 WARM SHED </span>
+          </div>
+          <div class="shed-window"></div>
+        </div>
+
+        <div class="shed-floor">
+          <div class="shed-cow-grid">
+            <div id="cow-slot-0" class="cow-slot" data-cow="0"></div>
+            <div id="cow-slot-1" class="cow-slot" data-cow="1"></div>
+            <div id="cow-slot-2" class="cow-slot" data-cow="2"></div>
+            <div id="cow-slot-3" class="cow-slot" data-cow="3"></div>
+          </div>
+
+          <div id="shed-ufo-event" class="event-overlay hidden" aria-label="UFO Event">🛸</div>
+          <div id="shed-golden-jug-event" class="event-overlay hidden" aria-label="Golden Jug">🥛✨</div>
+        </div>
       </div>
     </section>
+
   </main>
 
   <section id="bottom-panel">
-    <div id="barn-bar">
+
+       <div id="barn-bar">
       <div id="inv-crop-radish" class="inv-badge"><span class="inv-icon">🌶️</span><span class="inv-count">0</span></div>
       <div id="inv-crop-carrot" class="inv-badge"><span class="inv-icon">🥕</span><span class="inv-count">0</span></div>
       <div id="inv-crop-wheat" class="inv-badge"><span class="inv-icon">🌾</span><span class="inv-count">0</span></div>
+      <div id="inv-crop-clover" class="inv-badge"><span class="inv-icon">☘️</span><span class="inv-count">0</span></div>
+      <div id="inv-crop-pumpkin" class="inv-badge"><span class="inv-icon">🎃</span><span class="inv-count">0</span></div>
       <div id="inv-egg" class="inv-badge"><span class="inv-icon">🥚</span><span class="inv-count">0</span></div>
+      <div id="inv-feather" class="inv-badge"><span class="inv-icon">🪶</span><span class="inv-count">0</span></div>
+      <div id="inv-milk" class="inv-badge"><span class="inv-icon">🥛</span><span class="inv-count">0</span></div>
     </div>
 
-    <div id="order-board">
+<div id="order-board">
       <div class="order-board-header">
-        <h3 class="order-board-title">Neighbor Orders</h3>
+        <span class="order-board-title">📋 Neighbor Orders</span>
         <button id="btn-refresh-orders" class="tactile-btn small">🔄 <span id="refresh-cooldown"></span></button>
       </div>
       <div id="order-cards"></div>
     </div>
+
   </section>
 
   <div id="welcome-modal" class="modal-overlay">
@@ -273,6 +347,16 @@
       <button id="btn-coop-welcome-ok" class="tactile-btn primary welcome-shop-btn">Got it!</button>
     </div>
   </div>
+
+  <div id="shed-welcome-modal" class="modal-overlay hidden">
+    <div class="modal-content welcome-card">
+      <div class="welcome-icon">🐮</div>
+      <h2 class="welcome-title">Welcome to Cozy Shed!</h2>
+      <p class="welcome-text">Buy a Cozy Cow in the 🛒 Shop and grow Sweet Clover on your farm. Feed 1 Sweet Clover to your cow and answer 3 Past Tense questions to collect fresh Milk! New crops and Cozy Ducks are now unlocked in the Shop too!</p>
+      <button id="btn-shed-welcome-ok" class="tactile-btn primary welcome-shop-btn">Got it!</button>
+    </div>
+  </div>
+
 
   <div id="poltergeist-intro-modal" class="modal-overlay hidden">
     <div class="modal-content welcome-card">
@@ -325,11 +409,13 @@
     </div>
   </div>
 
-  <div id="seed-picker" class="popover hidden">
+    <div id="seed-picker" class="popover hidden">
     <div class="seed-picker-content">
       <button class="seed-option" data-seed="radish">🌱 Pepper Seed <span class="seed-count" data-count="radish">×0</span></button>
       <button class="seed-option" data-seed="carrot">🥕 Carrot Seed <span class="seed-count" data-count="carrot">×0</span></button>
       <button class="seed-option" data-seed="wheat">🌾 Wheat Seed <span class="seed-count" data-count="wheat">×0</span></button>
+      <button class="seed-option" data-seed="clover">☘️ Sweet Clover <span class="seed-count" data-count="clover">×0</span></button>
+      <button class="seed-option" data-seed="pumpkin">🎃 Mystic Pumpkin <span class="seed-count" data-count="pumpkin">×0</span></button>
       <button class="seed-option cancel-seed">✖ Cancel</button>
     </div>
   </div>
@@ -368,7 +454,16 @@
       <button id="btn-close-question" class="tactile-btn close-btn sheet-close">✕</button>
     </div>
 
+      <div id="chat-bubble-box" class="chat-bubble-box hidden">
+      <div class="chat-sender-row">
+        <span id="chat-sender-icon" class="chat-sender-icon">🍔</span>
+        <span id="chat-sender-name" class="chat-sender-name">Dean</span>
+      </div>
+      <p id="chat-message-text" class="chat-message-text"></p>
+    </div>
+
     <p id="question-text" class="question-text">Question text</p>
+
 
     <div id="options-container"></div>
 
@@ -421,9 +516,14 @@
         <h4>FARM</h4>
         <p><strong>🌱 Planting & Watering.</strong> Buy seeds in the 🛒 Shop, plant them on open beds, and tap to water. Answer grammar questions to grow your crops!</p>
         <p><strong>🥕 Harvesting & Orders.</strong> Harvest ripe crops and fill Neighbor Orders at the bottom for coins.</p>
-        <p><strong>⚡ Golden Rain.</strong> Answer 5 questions in a row (4 with the Coffee Corner!) to trigger 2x rewards for the next 5 questions.</p>
+        <p><strong>⚡ Golden Rain.</strong> Answer 5 questions in a row (4 with the Coffee Corner!) to trigger 2x rewards for 5 minutes.</p>
         <p><strong>🐦‍⬛ Crows & 👻 Poltergeist.</strong> Tap the crow or the poltergeist and solve the 30s blitz. If the Poltergeist wins, it steals 10% of your coins, up to 10, unless a Salt Circle protects your farm.</p>
         <p><strong>✨ Decor, Flowers & Tiers.</strong> Place flowers and decoration items to make your farm look cozier and get benefits. There are Bronze, Silver and Gold tiers to unlock.</p>
+        <h4>SHED</h4>
+        <p><strong>🐮 Unlocking Cozy Shed.</strong> Reach 80 Coop Mastery points and gather 350 coins to open Cozy Shed and learn all 4 Past Tenses!</p>
+        <p><strong>🥛 Cows & Fresh Milk.</strong> Buy a Cozy Cow in the 🛒 Shop, feed her 1 Sweet Clover, and answer 3 Past Tense questions (1/3 🥛 → 3/3) to collect Milk!</p>
+        <p><strong>🛸 UFO & 🥛✨ Golden Jug.</strong> Solve the 30s UFO blitz for +12 coins (a Tinfoil Hat decor protects your cow if you fail!). Tap the Golden Milk Jug after milking for a bonus jug!</p>
+
 
         <h4>COOP</h4>
         <p><strong>🏡 Unlocking Warm Coop.</strong> Reach 80 Farm Mastery points and gather 150 coins to repair the coop gate.</p>
@@ -441,6 +541,7 @@
       </div>
       <button id="btn-help" class="tactile-btn full-width">💡 Help</button>
       <button id="btn-open-stats" class="tactile-btn full-width">📊 Stats</button>
+<button id="btn-open-achievements" class="tactile-btn full-width">🏆 Achievements</button>
       <button id="btn-open-backup" class="tactile-btn full-width">💾 Export / Import</button>
       <div id="backup-panel" class="settings-panel hidden">
         <button id="btn-export-save" class="tactile-btn full-width">Export Save (Base64)</button>
@@ -467,6 +568,16 @@
     </div>
   </div>
 
+ <div id="achievements-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">🏆 Achievements</h2>
+        <button id="btn-close-achievements" class="tactile-btn close-btn">✖</button>
+      </div>
+      <div id="achievements-panel"></div>
+    </div>
+  </div>
+
   <div id="unlock-modal" class="modal-overlay hidden">
     <div class="modal-content welcome-card">
       <div class="welcome-icon">✨</div>
@@ -482,6 +593,10 @@
   <script src="questions.js"></script>
   <script src="audio.js"></script>
   <script src="data.js"></script>
-  <script src="game.js"></script>
+   <script src="core.js"></script>
+  <script src="farm.js"></script>
+  <script src="coop.js"></script>
+  <script src="shed.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
