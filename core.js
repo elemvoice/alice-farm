@@ -155,18 +155,35 @@ function mergeDefaults(saved) {
 
 let state = deepClone(DEFAULT_STATE);
 
-function saveState() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tgApp) {
+  try {
+    tgApp.ready();
+    tgApp.expand();
+    if (typeof tgApp.disableVerticalSwipes === 'function') tgApp.disableVerticalSwipes();
+  } catch (e) {}
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) state = mergeDefaults(JSON.parse(raw));
-    else state = mergeDefaults(null);
-  } catch (e) {
-    state = mergeDefaults(null);
+function packStateForCloud() {
+  const copy = deepClone(state);
+  delete copy.deck;
+  delete copy.letterDeck;
+  return JSON.stringify(copy);
+}
+
+function saveState() {
+  const jsonStr = JSON.stringify(state);
+  try { localStorage.setItem(SAVE_KEY, jsonStr); } catch (e) {}
+  if (tgApp && tgApp.CloudStorage) {
+    try {
+      tgApp.CloudStorage.setItem(SAVE_KEY, packStateForCloud());
+    } catch (e) {}
   }
+}
+
+function applyLoadedRaw(raw) {
+  if (!raw) return;
+  state = mergeDefaults(JSON.parse(raw));
   const validKeys = new Array('radish', 'carrot', 'wheat', 'clover', 'pumpkin', 'egg', 'feather', 'milk');
   if (!Array.isArray(state.orders)) {
     state.orders = new Array();
@@ -176,6 +193,35 @@ function loadState() {
       return o.items.some((it) => !it || validKeys.indexOf(it.key) === -1);
     });
     if (bad) state.orders = new Array();
+  }
+}
+
+function loadState() {
+  try {
+    const localRaw = localStorage.getItem(SAVE_KEY);
+    if (localRaw) applyLoadedRaw(localRaw);
+    else state = mergeDefaults(null);
+  } catch (e) {
+    state = mergeDefaults(null);
+  }
+
+  if (tgApp && tgApp.CloudStorage) {
+    try {
+      tgApp.CloudStorage.getItem(SAVE_KEY, (err, cloudRaw) => {
+        if (!err && cloudRaw) {
+          try {
+            applyLoadedRaw(cloudRaw);
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+            if (typeof renderAll === 'function') renderAll();
+            if (typeof renderShop === 'function') renderShop();
+            if (typeof renderOrders === 'function') renderOrders();
+            if (typeof renderChest === 'function') renderChest();
+          } catch (e) {}
+        } else if (!err && !cloudRaw) {
+          saveState();
+        }
+      });
+    } catch (e) {}
   }
 }
 
