@@ -1586,6 +1586,13 @@ AudioEngine.playClick();
 const input = document.getElementById('cheat-code-input');
 if (!input) return;
 const code = input.value.trim().toUpperCase();
+if (code === 'BACKUP') {
+  const bp = document.getElementById('backup-panel');
+  if (bp) bp.classList.remove('hidden');
+  input.value = '';
+  showToast('Backup panel unlocked 💾', 'info');
+  return;
+}
 if (!code) { AudioEngine.playBuzzer(); showToast('Enter a cheat code!', 'error'); return; }
 const z = state.activeZone;
 let applied = false;
@@ -1825,7 +1832,7 @@ if (!state.coopWelcomeSeen) setTimeout(() => { renderCoopWelcome(); }, 400);
 const btnUnlockShed = document.getElementById('btn-unlock-shed');
 if (btnUnlockShed) btnUnlockShed.addEventListener('click', () => {
 AudioEngine.playClick();
-if ((state.masteryPoints[2] || 0) < 80) { AudioEngine.playBuzzer(); showToast('Need 80 Coop mastery points first!', 'error'); return; }
+if ((state.masteryPoints[2] || 0) < 160) { AudioEngine.playBuzzer(); showToast('Need 160 Coop mastery points first!', 'error'); return; }
 if (state.coins < 350) { AudioEngine.playBuzzer(); showToast('Need 350 coins!', 'error'); return; }
 state.coins -= 350;
 state.shedUnlocked = true;
@@ -1855,6 +1862,15 @@ renderOrders();
 renderChest();
 updateRefreshCooldown();
 bindEvents();
+const cheatInput = document.getElementById('cheat-code-input');
+if (cheatInput) {
+  cheatInput.addEventListener('focus', () => {
+    setTimeout(() => {
+      const panel = document.getElementById('cheats-panel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  });
+}
 checkDailyStreak(true);
 if (!state.orders || state.orders.length === 0) generateOrders();
 if (!state.welcomeSeen) { const wm = document.getElementById('welcome-modal'); if (wm) wm.classList.remove('hidden'); }

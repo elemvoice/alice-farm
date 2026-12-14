@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <header id="top-header">
@@ -176,16 +176,16 @@
         <div class="coop-gate-content">
           <div class="coop-gate-icon">🔒</div>
           <h2 class="coop-gate-title">Warm Coop</h2>
-           <p class="coop-gate-requirement">
-          Repair the barn doors to open Cozy Shed!<br>
-          Requires <strong>80</strong> Coop Mastery points + <span class="coin-icon"></span> <strong>350</strong>
-        </p>
+          <p class="coop-gate-requirement">
+            Repair the coop doors to unlock Warm Coop.<br>
+            Requires <strong>80</strong> Mastery points<br>
+            in the Farm + <span class="coin-icon"></span> <strong>150</strong>
+          </p>
           <div id="coop-progress-track">
             <div id="coop-progress-fill" style="width: 0%;"></div>
           </div>
           <button id="btn-unlock-coop" class="tactile-btn primary">Unlock Warm Coop</button>
         </div>
-      </div>
 
       <div id="coop-content" class="coop-content hidden">
         <div id="coop-sunbeams" class="coop-prestige hidden" aria-hidden="true"></div>
@@ -243,13 +243,16 @@
         <div class="coop-gate-content">
           <div class="coop-gate-icon">🔒</div>
           <h2 class="coop-gate-title">Cozy Shed</h2>
-          <p class="coop-gate-requirement">Repair the barn doors to open Cozy Shed!<br>Requires <strong>80</strong> Coop Mastery points + <span class="coin-icon"></span> <strong>350</strong></p>
+          <p class="coop-gate-requirement">
+            Repair the shed doors to unlock Cozy Shed.<br>
+            Requires <strong>160</strong> Mastery points<br>
+            in the Warm Coop + <span class="coin-icon"></span> <strong>350</strong>
+          </p>
           <div id="shed-progress-track">
             <div id="shed-progress-fill" style="width: 0%;"></div>
           </div>
           <button id="btn-unlock-shed" class="tactile-btn primary">Unlock Cozy Shed</button>
         </div>
-      </div>
 
            <div id="shed-content" class="shed-content hidden">
         <div id="shed-sunbeams" class="coop-prestige hidden" aria-hidden="true"></div>
@@ -281,6 +284,9 @@
         </div>
 
         <div class="shed-wall">
+          <div class="shed-bells-garland" aria-hidden="true">
+            <span>🔔</span><span>✨</span><span>🔔</span><span>✨</span><span>🔔</span>
+          </div>
           <div class="shed-window"></div>
           <div id="shed-loft-sign" class="shed-loft-sign hidden">
             <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
@@ -337,8 +343,8 @@
   <div id="welcome-modal" class="modal-overlay">
     <div class="modal-content welcome-card">
       <div class="welcome-icon">🌾</div>
-      <h2 class="welcome-title">Welcome to Alice Farm!</h2>
-      <p class="welcome-text">Buy your first seeds in the 🛒 Shop, plant them in your garden, and answer grammar questions to water and grow your harvest!</p>
+      <h2 class="welcome-title">Welcome to your Farm!</h2>
+      <p class="welcome-text">Purchase your first seeds in the 🛒 Shop, plant them in your garden bed, and answer grammar questions to water and grow your harvest!</p>
       <button id="btn-welcome-shop" class="tactile-btn primary welcome-shop-btn">Open Shop</button>
     </div>
   </div>
@@ -346,8 +352,8 @@
   <div id="coop-welcome-modal" class="modal-overlay hidden">
     <div class="modal-content welcome-card">
       <div class="welcome-icon">🐔</div>
-      <h2 class="welcome-title">Welcome to Warm Coop!</h2>
-      <p class="welcome-text">Buy a Lil' Hen in the 🛒 Shop and place her in a nest. Grow Golden Wheat in your garden, feed it to your hen, and answer 2 grammar questions to collect and sell fresh Eggs!</p>
+      <h2 class="welcome-title">Welcome to Cozy Coop!</h2>
+      <p class="welcome-text">Buy a Lil' Hen in the 🛒 Shop and place her in a nest. Grow 🌾 Golden Wheat on your farm, feed it to your 🐔hen, and answer grammar questions to collect and sell fresh 🥚Eggs. Check out the new unlocks in the shop too!</p>
       <button id="btn-coop-welcome-ok" class="tactile-btn primary welcome-shop-btn">Got it!</button>
     </div>
   </div>
@@ -355,8 +361,8 @@
   <div id="shed-welcome-modal" class="modal-overlay hidden">
     <div class="modal-content welcome-card">
       <div class="welcome-icon">🐮</div>
-      <h2 class="welcome-title">Welcome to Cozy Shed!</h2>
-      <p class="welcome-text">Buy a Cozy Cow in the 🛒 Shop and grow Sweet Clover on your farm. Feed 1 Sweet Clover to your cow and answer 3 Past Tense questions to collect fresh Milk! New crops and Cozy Ducks are now unlocked in the Shop too!</p>
+      <h2 class="welcome-title">Welcome to Warm Shed!</h2>
+     <p class="welcome-text">Buy a Lil' Hen in the 🛒 Shop and place her in a nest. Grow 🍀 Sweet Clover on your farm, feed it to your 🐮 cow , and answer grammar questions to collect and sell 🥛Milk. Check out the new unlocks in the shop too!</p>
       <button id="btn-shed-welcome-ok" class="tactile-btn primary welcome-shop-btn">Got it!</button>
     </div>
   </div>
@@ -366,7 +372,7 @@
     <div class="modal-content welcome-card">
       <div class="welcome-icon">👻</div>
       <h2 class="welcome-title">Poltergeist!</h2>
-      <p class="welcome-text">👻 A mischievous Poltergeist froze your garden! Answer a 30-second blitz question to banish it for +10 bonus coins — if you fail or run out of time, it steals 10% of your coins, up to 10 (unless a Salt Circle protects your farm)!</p>
+      <p class="welcome-text">👻 A mischievous Poltergeist froze your garden! Answer a 30-second blitz question to banish it for +10 bonus coins. If you fail, it steals 10% of your coins!</p>
       <button id="btn-poltergeist-go" class="tactile-btn primary welcome-shop-btn">Let's go</button>
     </div>
   </div>
@@ -516,28 +522,31 @@
         <h2 class="modal-title">💡 How to Play</h2>
         <button id="btn-close-help" class="tactile-btn close-btn">✖</button>
       </div>
+
       <div class="how-to-play">
         <h4>FARM</h4>
+
         <p><strong>🌱 Planting & Watering.</strong> Buy seeds in the 🛒 Shop, plant them on open beds, and tap to water. Answer grammar questions to grow your crops!</p>
         <p><strong>🥕 Harvesting & Orders.</strong> Harvest ripe crops and fill Neighbor Orders at the bottom for coins.</p>
         <p><strong>⚡ Golden Rain.</strong> Answer 5 questions in a row (4 with the Coffee Corner!) to trigger 2x rewards for 5 minutes.</p>
-        <p><strong>🐦‍⬛ Crows & 👻 Poltergeist.</strong> Tap the crow or the poltergeist and solve the 30s blitz. If the Poltergeist wins, it steals 10% of your coins, up to 10, unless a Salt Circle protects your farm.</p>
+        <p><strong>🐦‍⬛ Crow & 👻 Poltergeist.</strong> Tap the crow or the poltergeist and solve the 30s blitz. If you fail, the Crow will steal your crop and the Poltergeist will steal your coins</p>
         <p><strong>✨ Decor, Flowers & Tiers.</strong> Place flowers and decoration items to make your farm look cozier and get benefits. There are Bronze, Silver and Gold tiers to unlock.</p>
-        <h4>SHED</h4>
-        <p><strong>🐮 Unlocking Cozy Shed.</strong> Reach 80 Coop Mastery points and gather 350 coins to open Cozy Shed and learn all 4 Past Tenses!</p>
-        <p><strong>🥛 Cows & Fresh Milk.</strong> Buy a Cozy Cow in the 🛒 Shop, feed her 1 Sweet Clover, and answer 3 Past Tense questions (1/3 🥛 → 3/3) to collect Milk!</p>
-        <p><strong>🛸 UFO & 🥛✨ Golden Jug.</strong> Solve the 30s UFO blitz for +12 coins (a Tinfoil Hat decor protects your cow if you fail!). Tap the Golden Milk Jug after milking for a bonus jug!</p>
 
-
-        <h4>COOP</h4>
-        <p><strong>🏡 Unlocking Warm Coop.</strong> Reach 80 Farm Mastery points and gather 150 coins to repair the coop gate.</p>
-        <p><strong>🐔 Raising Hens & Eggs.</strong> Buy a Lil' Hen in the 🛒 Shop, place her in a nest, feed her 1 Golden Wheat, and answer 2 grammar questions (1/2 🥚 → 2/2) to collect fresh Eggs to sell!</p>
+<h4>COOP</h4>
+        <p><strong>🏡 Unlocking Warm Coop.</strong> Get 80 Farm Mastery points and 150 coins to repair the coop gate.</p>
+        <p><strong>🐔 Raising Hens & Eggs.</strong> Buy a Lil' Hen in the 🛒 Shop, place her in a nest, feed her 🌾 1 Golden Wheat, and answer grammar questions (1/2 🥚 → 2/2) to collect fresh Eggs to sell!</p>
         <p><strong>🐔💨 Escapes & 🐣 Baby Chicks.</strong> Answer blitz questions to catch escaping hens and collect baby chicks.</p>
+
+        <h4>SHED</h4>
+        <p><strong>🐮 Unlocking Cozy Shed.</strong> Get 160 Coop Mastery points and 350 coins to repair the shed gate</p>
+        <p><strong>🥛 Cows & Fresh Milk.</strong> Buy a Cow in the 🛒 Shop, feed her 🍀1 Sweet Clover, and answer grammar questions (1/3 🥛 → 3/3) to collect Milk to sell!</p>
+        <p><strong>🛸 UFO & 🥛✨ Golden Jug.</strong> Answer blitz questions to fight back the UFO and get a extra jug of milk</p>
+
       </div>
     </div>
   </div>
 
-  <div id="settings-modal" class="modal-overlay hidden">
+   <div id="settings-modal" class="modal-overlay hidden">
     <div class="modal-content">
       <div class="modal-header">
         <h2 class="modal-title">⚙️ Settings</h2>
@@ -545,18 +554,17 @@
       </div>
       <button id="btn-help" class="tactile-btn full-width">💡 Help</button>
       <button id="btn-open-stats" class="tactile-btn full-width">📊 Stats</button>
-<button id="btn-open-achievements" class="tactile-btn full-width">🏆 Achievements</button>
-      <button id="btn-open-backup" class="tactile-btn full-width">💾 Export / Import</button>
+      <button id="btn-open-achievements" class="tactile-btn full-width">🏆 Achievements</button>
+      <button id="btn-open-cheats" class="tactile-btn full-width">🔮 Cheat Codes</button>
+      <div id="cheats-panel" class="settings-panel hidden">
+        <input id="cheat-code-input" class="save-textarea" type="text" placeholder="Enter cheat code..." />
+        <button id="btn-apply-cheat" class="tactile-btn full-width">Apply Cheat</button>
+      </div>
       <div id="backup-panel" class="settings-panel hidden">
         <button id="btn-export-save" class="tactile-btn full-width">Export Save (Base64)</button>
         <textarea id="export-output" class="save-textarea" readonly rows="3" placeholder="Exported save data appears here..."></textarea>
         <textarea id="import-input" class="save-textarea" rows="3" placeholder="Paste Base64 save data here..."></textarea>
         <button id="btn-import-save" class="tactile-btn full-width">Import Save</button>
-      </div>
-      <button id="btn-open-cheats" class="tactile-btn full-width">🔮 Cheat Codes</button>
-      <div id="cheats-panel" class="settings-panel hidden">
-        <input id="cheat-code-input" class="save-textarea" type="text" placeholder="Enter cheat code..." />
-        <button id="btn-apply-cheat" class="tactile-btn full-width">Apply Cheat</button>
       </div>
       <button id="btn-reset-save" class="tactile-btn danger full-width">Reset All Progress</button>
     </div>
@@ -594,13 +602,13 @@
 
   <div id="toast-container"></div>
 
- <script src="questions.js?v=8"></script>
-<script src="audio.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="core.js?v=8"></script>
-<script src="farm.js?v=8"></script>
-<script src="coop.js?v=8"></script>
-<script src="shed.js?v=8"></script>
-<script src="ui.js?v=8"></script>
+ <script src="questions.js?v=9"></script>
+<script src="audio.js?v=9"></script>
+<script src="data.js?v=9"></script>
+<script src="core.js?v=9"></script>
+<script src="farm.js?v=9"></script>
+<script src="coop.js?v=9"></script>
+<script src="shed.js?v=9"></script>
+<script src="ui.js?v=9"></script>
 </body>
 </html>

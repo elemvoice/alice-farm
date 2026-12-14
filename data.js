@@ -34,8 +34,8 @@ const SHOP_CROPS = [
 
 const SHOP_PETS = [
   { id: 'hen', name: "Lil' Hen", icon: '🐔', price: 75, desc: 'Eats Golden Wheat & lays eggs (max 4 birds)', requiresCoop: true },
-  { id: 'duck', name: 'Cozy Duck', icon: '🦆', price: 140, desc: 'Eats Carrots & drops soft feathers (max 4 birds)', requiresShed: true },
-  { id: 'cow', name: 'Cozy Cow', icon: '🐮', price: 180, desc: 'Eats Sweet Clover & gives fresh milk (max 4)', requiresShed: true }
+  { id: 'duck', name: 'Duck', icon: '🦆', price: 140, desc: 'Eats Carrots & drops soft feathers (max 4 birds)', requiresShed: true },
+  { id: 'cow', name: 'Cow', icon: '🐮', price: 180, desc: 'Eats Sweet Clover & gives fresh milk (max 4)', requiresShed: true }
 ];
 
 const SHOP_FLOWERS = [
@@ -61,8 +61,8 @@ const ITEM_META = {
   aphelia: { name: 'Aphelia', icon: '🐈‍⬛', type: 'decor' },
   coffee_corner: { name: 'Aesthetic Coffee Corner', type: 'decor' },
   hen: { name: "Lil' Hen", icon: '🐔', type: 'hen' },
-  duck: { name: 'Cozy Duck', icon: '🦆', type: 'hen' },
-  cow: { name: 'Cozy Cow', icon: '🐮', type: 'cow' },
+  duck: { name: 'Duck', icon: '🦆', type: 'hen' },
+  cow: { name: 'Cow', icon: '🐮', type: 'cow' },
   flower_lavender: { name: 'Lavender Bush', icon: '🪻', type: 'flower' },
   flower_sunflower: { name: 'Sunny Sunflower', icon: '🌻', type: 'flower' },
   flower_tulip: { name: 'Pink Tulip', icon: '🌷', type: 'flower' }

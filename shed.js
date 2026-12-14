@@ -14,7 +14,7 @@ function renderShed() {
 
   const shedFill = document.getElementById('shed-progress-fill');
   if (shedFill) {
-    const masteryPct = Math.min(100, Math.round(((state.masteryPoints[2] || 0) / 80) * 100));
+    const masteryPct = Math.min(100, Math.round(((state.masteryPoints[2] || 0) / 160) * 100));
     const coinPct = Math.min(100, Math.round((state.coins / 350) * 100));
     shedFill.style.width = Math.round((masteryPct + coinPct) / 2) + '%';
   }
@@ -127,7 +127,7 @@ function handleCowSlotClick(index) {
   if (!cow) {
     if ((state.inventory.cow || 0) <= 0) {
       AudioEngine.playBuzzer();
-      showToast('Purchase a Cozy Cow first', 'error');
+      showToast('Purchase a Cow first', 'error');
       return;
     }
     AudioEngine.playClick();
@@ -187,7 +187,7 @@ function handleUfoFail() {
 if (state.stats) state.stats.cowsAbducted = (state.stats.cowsAbducted || 0) + 1;
     }
     state.activeUfoCow = null;
-    showToast('🛸 Oh no! The UFO beamed up your Cozy Cow!', 'error');
+    showToast('🛸 Oh no! The UFO beamed up your Cow!', 'error');
   }
   saveState(); renderAll();
 }

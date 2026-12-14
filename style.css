@@ -719,15 +719,16 @@ border-radius:12px;
 .coop-gate-requirement{
 font-family:'Nunito',sans-serif;
 font-weight:600;
-font-size:clamp(.72rem,1.5vh,.85rem);
+font-size:clamp(.75rem,1.5vh,.88rem);
 color:#7a6a5e;
 margin-bottom:10px;
-line-height:1.5;
-display:flex;
-align-items:center;
-justify-content:center;
-gap:4px;
-flex-wrap:wrap;
+line-height:1.55;
+display:block;
+text-align:center;
+}
+.coop-gate-requirement .coin-icon{
+vertical-align:-2px;
+margin:0 2px;
 }
 .coop-gate-requirement strong{color:#e67e22}
 #coop-progress-track,#shed-progress-track{
@@ -1342,4 +1343,77 @@ color:#6d4c41;
     font-size: 1rem;
     margin: 6px 0;
   }
+}
+/* 1. Плавающий крестик (sticky-шапка) в длинных окнах Help и Achievements */
+#help-modal .modal-content,
+#achievements-modal .modal-content {
+  padding-top: 0;
+}
+
+#help-modal .modal-header,
+#achievements-modal .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fffdf7;
+  padding: 12px 0 8px;
+  margin-bottom: 8px;
+  border-bottom: 1.5px solid #efe6d5;
+}
+
+/* 2. Видимый индикатор скролла справа в окне Achievements */
+#achievements-modal .modal-content {
+  scrollbar-width: thin;
+  scrollbar-color: #c9b8a8 #f5efe0;
+}
+#achievements-modal .modal-content::-webkit-scrollbar {
+  width: 6px;
+  display: block;
+}
+#achievements-modal .modal-content::-webkit-scrollbar-track {
+  background: #f5efe0;
+  border-radius: 999px;
+  margin: 12px 0;
+}
+#achievements-modal .modal-content::-webkit-scrollbar-thumb {
+  background: #c9b8a8;
+  border-radius: 999px;
+  border: 1px solid #fffdf7;
+}
+
+/* 3. Защита окна Settings от перекрытия мобильной клавиатурой */
+#settings-modal .modal-content {
+  max-height: 82dvh;
+  padding-bottom: 24px;
+  scroll-behavior: smooth;
 }	
+/* Tier 3 Коровника: гирлянда Золотых колокольчиков под потолком */
+.shed-bells-garland{
+  display:none;
+  position:absolute;
+  top:2px;
+  left:10%;
+  right:10%;
+  justify-content:space-between;
+  align-items:center;
+  font-size:clamp(.85rem,1.8vh,1.1rem);
+  pointer-events:none;
+  z-index:5;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+.shed-content.shed-tier-3 .shed-bells-garland{
+  display:flex;
+}
+.shed-bells-garland span{
+  display:inline-block;
+  transform-origin:top center;
+  animation:bellSwing 2.2s ease-in-out infinite alternate;
+}
+.shed-bells-garland span:nth-child(even){
+  animation-delay:.5s;
+  font-size:.75rem;
+}
+@keyframes bellSwing{
+  0%{transform:rotate(-8deg)}
+  100%{transform:rotate(8deg)}
+}
