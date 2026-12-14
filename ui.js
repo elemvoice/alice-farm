@@ -277,6 +277,29 @@ saveState(); renderFarm();
 // DAILY QUESTS & STREAK
 // ============================================================
 
+function generateDailyQuests() {
+  const pool = (window.DAILY_QUESTS_DB || []).filter((q) => {
+    if (q.zone === 'coop' && !state.coopUnlocked) return false;
+    if (q.zone === 'shed' && !state.shedUnlocked) return false;
+    if (q.minTier) {
+      const zone = q.zone || 'farm';
+      const stars = typeof getStarsEarned === 'function' ? getStarsEarned(zone) : 0;
+      const tier = stars >= 500 ? 3 : stars >= 250 ? 2 : stars >= 100 ? 1 : 0;
+      if (tier < q.minTier) return false;
+    }
+    return true;
+  });
+
+  const shuffled = typeof fisherYates === 'function'
+    ? fisherYates([...pool])
+    : [...pool].sort(() => Math.random() - 0.5);
+
+  state.dailyQuests = shuffled.slice(0, 3).map((q) => ({
+    ...q,
+    progress: 0,
+    claimed: false
+  }));
+}
 
 function initDailyQuests() {
   const now = Date.now();
