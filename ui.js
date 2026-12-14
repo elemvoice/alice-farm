@@ -1647,7 +1647,7 @@ const btnShop = document.getElementById('btn-shop');
 if (btnShop) btnShop.addEventListener('click', () => { AudioEngine.playClick(); renderShop(); openModal('shop-modal'); });
 const btnChest = document.getElementById('btn-chest');
 if (btnChest) btnChest.addEventListener('click', () => { AudioEngine.playClick(); renderChest(); openModal('chest-modal'); });
-const btnHelp = document.getElementById('btn-open-help');
+const btnHelp = document.getElementById('btn-help');
   if (btnHelp) btnHelp.addEventListener('click', () => {
     AudioEngine.playClick();
     closeModal('settings-modal');

@@ -1335,3 +1335,11 @@ color:#6d4c41;
 .toast.info{background:linear-gradient(#e3f2fd,#bbdefb);border-color:#64b5f6}
 @keyframes toastIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-12px)}}
+@media (max-width: 480px) {
+  #settings-modal .modal-content > .tactile-btn.full-width {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    margin: 6px 0;
+  }
+}	
