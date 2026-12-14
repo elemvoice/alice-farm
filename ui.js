@@ -289,8 +289,6 @@ function initDailyQuests() {
     saveState();
   }
 }
-renderDailyQuestsModal();
-}
 function trackQuestProgress(type, amount) {
 if (!Array.isArray(state.dailyQuests) || state.dailyQuests.length === 0) return;
 if (type === 'streak_reset') {
