@@ -1337,7 +1337,6 @@ showToast("🐔 You raised a free Lil' Hen! Added to Chest!", 'success');
      }
      trackQuestProgress('feed_cow', 1);
    }
- }
     } else if (questionDeck.currentHen !== null && questionDeck.mode === 'normal') {
       const bird = state.placedHens[questionDeck.currentHen];
       if (bird) {
