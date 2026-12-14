@@ -51,9 +51,11 @@ function renderShed() {
         cowEl.textContent = '🐮';
         slotEl.appendChild(cowEl);
         if (cow.watersDone > 0) {
+          const isGoldShed = getStarsEarned(state.masteryPoints[3] || 0) >= 3;
+          const maxWaters = isGoldShed ? 2 : 3;
           const pill = document.createElement('span');
           pill.className = 'cow-milk-pill';
-          pill.textContent = cow.watersDone + '/3 🥛';
+          pill.textContent = Math.min(cow.watersDone, maxWaters) + '/' + maxWaters + (isGoldShed ? ' 🔔' : ' 🥛');
           slotEl.appendChild(pill);
         }
       }

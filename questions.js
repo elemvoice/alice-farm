@@ -1,7 +1,9 @@
 window.QUESTIONS_DB = [
+
   // ==========================================
   // LEVEL 1: ARTICLES (a / an / the / -) & PLURALS (60 questions)
   // ==========================================
+
   {
     id: 101,
     level: 1,
@@ -1499,7 +1501,6 @@ explanation: "General truths use Present Simple, and plural 'products' takes the
     options: ["forgot", "was forgetting", "had been forgetting", "forgetted"],
     answer: "forgot",
     hint: "A single completed mistake at a specific moment in the past.",
-Use code with caution.
 explanation: "Single completed past actions use Past Simple ('forgot')."
 },
 {
@@ -1860,7 +1861,6 @@ explanation: "In Past Simple questions with 'Did', the main verb always stays in
   },
   {
     id: 351,
-Use code with caution.
 level: 3,
 topic: "Past Tenses (Chat)",
 type: "chat_reply",

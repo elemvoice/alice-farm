@@ -271,30 +271,23 @@ saveState(); renderFarm();
 }
 }
 }
+
+
 // ============================================================
 // DAILY QUESTS & STREAK
 // ============================================================
+
+
 function initDailyQuests() {
-const now = Date.now();
-if (!Array.isArray(state.dailyQuests) || state.dailyQuests.length === 0 || now >= state.dailyQuestsResetTime) {
-const db = window.DAILY_QUESTS_DB || new Array();
-let pool = db.filter((q) => q.zone === 1 || (state.coopUnlocked && q.zone === 2) || (state.shedUnlocked && q.zone === 3));
-if (pool.length === 0) pool = db.slice();
-const picked = fisherYates(pool).slice(0, 3);
-state.dailyQuests = picked.map((q) => ({
-id: q.id,
-title: q.title,
-text: q.text || q.description || q.title || '',
-type: q.type,
-target: q.target,
-rewardType: q.rewardType,
-rewardQty: q.rewardQty,
-progress: 0,
-claimed: false
-}));
-state.dailyQuestsResetTime = getTodayMidnightMs() + 86400000;
-state.dailyQuestsAllClaimed = false;
-saveState();
+  const now = Date.now();
+  if (!Array.isArray(state.dailyQuests) || state.dailyQuests.length === 0 || !state.dailyQuestsResetTime || now >= state.dailyQuestsResetTime) {
+    generateDailyQuests();
+    const nextMidnight = new Date();
+    nextMidnight.setHours(24, 0, 0, 0);
+    state.dailyQuestsResetTime = nextMidnight.getTime();
+    state.dailyQuestsAllClaimed = false;
+    saveState();
+  }
 }
 renderDailyQuestsModal();
 }
@@ -1327,23 +1320,26 @@ showToast("🐔 You raised a free Lil' Hen! Added to Chest!", 'success');
 }
 }
     if (questionDeck.currentCow !== null && questionDeck.mode === 'normal') {
-      const cow = state.placedCows[questionDeck.currentCow];
-      if (cow) {
-        if ((cow.watersDone || 0) === 0 && (state.crops.clover || 0) > 0) state.crops.clover -= 1;
-        cow.watersDone = (cow.watersDone || 0) + 1;
-        if (cow.watersDone >= 3) {
-          cow.ready = true;
-          if (getStarsEarned(state.masteryPoints[3] || 0) >= 3) {
-            addCoins(15);
-            showToast('🌟 Golden Milk Jug ready! +15 bonus coins!', 'success');
-          } else {
-            showToast('🥛 Fresh Milk is ready to collect!', 'success');
-          }
-        } else {
-          showToast('🐮 Cow cared for! (' + cow.watersDone + '/3)', 'success');
-        }
-        trackQuestProgress('feed_cow', 1);
-      }
+   const cow = state.placedCows[questionDeck.currentCow];
+   if (cow) {
+     if ((cow.watersDone || 0) === 0 && (state.crops.clover || 0) > 0) state.crops.clover -= 1;
+     cow.watersDone = (cow.watersDone || 0) + 1;
+     const isGoldShed = getStarsEarned(state.masteryPoints[3] || 0) >= 3;
+     const neededWaters = isGoldShed ? 2 : 3;
+     if (cow.watersDone >= neededWaters) {
+       cow.ready = true;
+       if (isGoldShed) {
+         addCoins(10);
+         showToast('🔔 Golden Bells! Milk ready in 2 steps (+10 coins)!', 'success');
+       } else {
+         showToast('🥛 Fresh Milk is ready to collect!', 'success');
+       }
+     } else {
+       showToast('🐮 Cow cared for! (' + cow.watersDone + '/' + neededWaters + ')', 'success');
+     }
+     trackQuestProgress('feed_cow', 1);
+   }
+ }
     } else if (questionDeck.currentHen !== null && questionDeck.mode === 'normal') {
       const bird = state.placedHens[questionDeck.currentHen];
       if (bird) {
@@ -1631,15 +1627,19 @@ const btnShop = document.getElementById('btn-shop');
 if (btnShop) btnShop.addEventListener('click', () => { AudioEngine.playClick(); renderShop(); openModal('shop-modal'); });
 const btnChest = document.getElementById('btn-chest');
 if (btnChest) btnChest.addEventListener('click', () => { AudioEngine.playClick(); renderChest(); openModal('chest-modal'); });
-const btnHelp = document.getElementById('btn-help');
-if (btnHelp) btnHelp.addEventListener('click', () => { AudioEngine.playClick(); openModal('help-modal'); });
+const btnHelp = document.getElementById('btn-open-help');
+  if (btnHelp) btnHelp.addEventListener('click', () => {
+    AudioEngine.playClick();
+    closeModal('settings-modal');
+    openModal('help-modal');
+  });
 const btnSettings = document.getElementById('btn-settings');
 if (btnSettings) btnSettings.addEventListener('click', () => { AudioEngine.playClick(); openModal('settings-modal'); });
 const btnStats = document.getElementById('btn-open-stats');
-if (btnStats) btnStats.addEventListener('click', () => { AudioEngine.playClick(); renderStats(); openModal('stats-modal'); });
+if (btnStats) btnStats.addEventListener('click', () => { AudioEngine.playClick(); renderStats(); closeModal('settings-modal'); openModal('stats-modal'); });
 const btnCloseStats = document.getElementById('btn-close-stats');
 const btnAch = document.getElementById('btn-open-achievements');
-  if (btnAch) btnAch.addEventListener('click', () => { AudioEngine.playClick(); renderAchievements(); openModal('achievements-modal'); });
+  if (btnAch) btnAch.addEventListener('click', () => { AudioEngine.playClick(); renderAchievements(); closeModal('settings-modal'); openModal('achievements-modal'); });
   const btnCloseAch = document.getElementById('btn-close-achievements');
   if (btnCloseAch) btnCloseAch.addEventListener('click', () => { AudioEngine.playClick(); closeModal('achievements-modal'); });
 if (btnCloseStats) btnCloseStats.addEventListener('click', () => { AudioEngine.playClick(); closeModal('stats-modal'); });
