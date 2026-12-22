@@ -171,10 +171,12 @@ function packStateForCloud() {
   return JSON.stringify(copy);
 }
 
+let cloudLoaded = !tgApp;
+
 function saveState() {
   const jsonStr = JSON.stringify(state);
   try { localStorage.setItem(SAVE_KEY, jsonStr); } catch (e) {}
-  if (tgApp && tgApp.CloudStorage) {
+  if (tgApp && tgApp.CloudStorage && cloudLoaded) {
     try {
       tgApp.CloudStorage.setItem(SAVE_KEY, packStateForCloud());
     } catch (e) {}
@@ -208,17 +210,20 @@ function loadState() {
   if (tgApp && tgApp.CloudStorage) {
     try {
       tgApp.CloudStorage.getItem(SAVE_KEY, (err, cloudRaw) => {
-        if (!err && cloudRaw) {
-          try {
-            applyLoadedRaw(cloudRaw);
-            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-            if (typeof renderAll === 'function') renderAll();
-            if (typeof renderShop === 'function') renderShop();
-            if (typeof renderOrders === 'function') renderOrders();
-            if (typeof renderChest === 'function') renderChest();
-          } catch (e) {}
-        } else if (!err && !cloudRaw) {
-          saveState();
+        if (!err) {
+          cloudLoaded = true;
+          if (cloudRaw) {
+            try {
+              applyLoadedRaw(cloudRaw);
+              try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+              if (typeof renderAll === 'function') renderAll();
+              if (typeof renderShop === 'function') renderShop();
+              if (typeof renderOrders === 'function') renderOrders();
+              if (typeof renderChest === 'function') renderChest();
+            } catch (e) {}
+          } else {
+            saveState();
+          }
         }
       });
     } catch (e) {}
